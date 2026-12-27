@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finnish->English Vocabulary Builder</title>
+<style>
+  body {
+    font: 16px system-ui, sans-serif;
+    max-width: 760px;
+    margin: 5px;
+    padding: 5px;
+  }
+  button, select, input {
+    font: inherit;
+    padding: .45rem;
+    margin: .25rem;
+  }
+  #current {
+    margin-top: 1.5rem;
+    font-size: 1.35rem;
+    min-height: 3rem;
+	font-size: 3rem;
+	position: absolute;
+	top:150px;
+	left:400px;
+  }
+  .hidden { display:none; }
+  #status { color: #555; }
+h1 {
+  color: rgba(0,0,0,0.8);
+  margin-top: 0;
+  margin-bottom: 0.5em;
+}
+	.screen {
+    aspect-ratio: 16 / 9;
+
+    width: min(95vw, 1200px);
+    max-height: 90vh;
+
+	padding: 15px;
+    box-sizing: border-box;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+
+    background: #888;
+    border-radius: 12px;
+}
+</style>
+</head>
+<body>
+<div class="screen">
+	<h1>Finnish->English Vocabulary Builder</h1>
+	FREE FOR ALL: http://beauterre.github.io/vocabulary/
+	<label>Category:
+	  <select id="category"></select>
+	</label></br>
+	<div class="hidden">
+	<label>Voice:
+	  <select id="voice"></select>
+	</label></br></div>
+	<label>Speed:
+	  <input id="rate" type="range" min="0.5" max="1.1" step="0.05" value="0.6">
+	</label></br>
+	<label>Randomised:
+	  <input id="shuffle" type="checkbox">
+	</label></br>
+	<label>Pause after each pair (ms):
+	  <input id="pause" type="number" min="0" max="10000" step="250" value="700">
+	</label></br>
+
+	<p>
+	  <button id="start">Start loop</button>
+	  <button id="stop">Stop</button>
+	  <button id="next">Speak next</button>
+	</p>
+
+	<div id="current"></div>
+	<div id="status"></div>
+</div> <!--  class="screen" -->
+
+<script>
+const groups = {
+  hearts: [
+    { fi: "punainen sydän", en: "red heart", emoji: "❤️" },
+    { fi: "oranssi sydän", en: "orange heart", emoji: "🧡" },
+    { fi: "keltainen sydän", en: "yellow heart", emoji: "💛" },
+    { fi: "vihreä sydän", en: "green heart", emoji: "💚" },
+    { fi: "sininen sydän", en: "blue heart", emoji: "💙" },
+    { fi: "violetti sydän", en: "purple heart", emoji: "💜" },
+    { fi: "ruskea sydän", en: "brown heart", emoji: "🤎" },
+    { fi: "musta sydän", en: "black heart", emoji: "🖤" },
+    { fi: "valkoinen sydän", en: "white heart", emoji: "🤍" },
+    { fi: "särkynyt sydän", en: "broken heart", emoji: "💔" },
+    { fi: "kaksi sydäntä", en: "two hearts", emoji: "💕" },
+    { fi: "kimaltava sydän", en: "sparkling heart", emoji: "💖" },
+  ],
+
+  faces: [
+    { fi: "hymyilevä naama", en: "slightly smiling face", emoji: "🙂" },
+    { fi: "naurava naama", en: "grinning face with smiling eyes", emoji: "😄" },
+    { fi: "sydänsilmät", en: "smiling face with heart-eyes", emoji: "😍" },
+    { fi: "itkevä naama", en: "crying face", emoji: "😢" },
+    { fi: "vihainen naama", en: "angry face", emoji: "😠" },
+    { fi: "nukkuva naama", en: "sleeping face", emoji: "😴" },
+    { fi: "silmäilevä naama", en: "winking face", emoji: "😉" },
+    { fi: "naama aurinkolaseilla", en: "smiling face with sunglasses", emoji: "😎" },
+  ],
+
+  "Animals and nature": [
+    { fi: "kissa", en: "cat", emoji: "🐱" },
+    { fi: "koira", en: "dog", emoji: "🐶" },
+    { fi: "karhu", en: "bear", emoji: "🐻" },
+    { fi: "kettu", en: "fox", emoji: "🦊" },
+    { fi: "perhonen", en: "butterfly", emoji: "🦋" },
+    { fi: "kukka", en: "flower", emoji: "🌸" },
+    { fi: "aurinko", en: "sun", emoji: "☀️" },
+    { fi: "kuu", en: "moon", emoji: "🌙" },
+    { fi: "tähti", en: "star", emoji: "⭐" },
+    { fi: "sateenkaari", en: "rainbow", emoji: "🌈" },
+  ],
+
+  "Objects and symbols": [
+    { fi: "kahvikuppi", en: "hot beverage", emoji: "☕" },
+    { fi: "kirja", en: "open book", emoji: "📖" },
+    { fi: "lyijykynä", en: "pencil", emoji: "✏️" },
+    { fi: "puhelin", en: "mobile phone", emoji: "📱" },
+    { fi: "koti", en: "house", emoji: "🏠" },
+    { fi: "auto", en: "car", emoji: "🚗" },
+    { fi: "lentokone", en: "airplane", emoji: "✈️" },
+    { fi: "nuoli oikealle", en: "right arrow", emoji: "➡️" },
+    { fi: "valintamerkki", en: "check mark button", emoji: "✅" },
+    { fi: "kysymysmerkki", en: "question mark", emoji: "❓" },
+  ],
+
+  "Food and drink": [
+    { fi: "omena", en: "apple", emoji: "🍎" },
+    { fi: "banaani", en: "banana", emoji: "🍌" },
+    { fi: "leipä", en: "bread", emoji: "🍞" },
+    { fi: "juusto", en: "cheese", emoji: "🧀" },
+    { fi: "pizza", en: "pizza", emoji: "🍕" },
+    { fi: "jäätelö", en: "ice cream", emoji: "🍦" },
+    { fi: "vesipisara", en: "water droplet", emoji: "💧" },
+    { fi: "maitolasi", en: "glass of milk", emoji: "🥛" },
+    { fi: "teekuppi", en: "teacup", emoji: "🍵" },
+    { fi: "mehutetra", en: "beverage box", emoji: "🧃" },
+  ],
+
+  Clothing: [
+    { fi: "paita", en: "T-shirt", emoji: "👕" },
+    { fi: "farkut", en: "jeans", emoji: "👖" },
+    { fi: "mekko", en: "dress", emoji: "👗" },
+    { fi: "takki", en: "coat", emoji: "🧥" },
+    { fi: "sukka", en: "sock", emoji: "🧦" },
+    { fi: "lenkkari", en: "running shoe", emoji: "👟" },
+    { fi: "naisten hattu", en: "woman’s hat", emoji: "👒" },
+    { fi: "sateenvarjo", en: "umbrella", emoji: "☂️" },
+  ],
+
+  Transport: [
+    { fi: "polkupyörä", en: "bicycle", emoji: "🚲" },
+    { fi: "bussi", en: "bus", emoji: "🚌" },
+    { fi: "juna", en: "train", emoji: "🚆" },
+    { fi: "laiva", en: "ship", emoji: "🚢" },
+    { fi: "helikopteri", en: "helicopter", emoji: "🚁" },
+    { fi: "ambulanssi", en: "ambulance", emoji: "🚑" },
+    { fi: "taksi", en: "taxi", emoji: "🚕" },
+    { fi: "liikennevalo", en: "vertical traffic light", emoji: "🚦" },
+  ],
+
+  "Weather and nature": [
+    { fi: "pilvi", en: "cloud", emoji: "☁️" },
+    { fi: "sadetta pilven alla", en: "cloud with rain", emoji: "🌧️" },
+    { fi: "lumihiutale", en: "snowflake", emoji: "❄️" },
+    { fi: "ukkospilvi", en: "cloud with lightning and rain", emoji: "⛈️" },
+    { fi: "tuulenpuuska", en: "wind face", emoji: "💨" },
+    { fi: "lehtipuu", en: "deciduous tree", emoji: "🌳" },
+    { fi: "lehti tuulessa", en: "leaf fluttering in wind", emoji: "🍃" },
+    { fi: "vuori", en: "mountain", emoji: "⛰️" },
+    { fi: "aalto", en: "water wave", emoji: "🌊" },
+    { fi: "tuliliekki", en: "fire", emoji: "🔥" },
+  ],
+
+  Activities: [
+    { fi: "jalkapallo", en: "soccer ball", emoji: "⚽" },
+    { fi: "koripallo", en: "basketball", emoji: "🏀" },
+    { fi: "uinti", en: "person swimming", emoji: "🏊" },
+    { fi: "pyöräily", en: "person biking", emoji: "🚴" },
+    { fi: "nuotti", en: "musical note", emoji: "🎵" },
+    { fi: "kitara", en: "guitar", emoji: "🎸" },
+    { fi: "taiteilijan paletti", en: "artist palette", emoji: "🎨" },
+    { fi: "kamera", en: "camera", emoji: "📷" },
+    { fi: "videopeli", en: "video game", emoji: "🎮" },
+    { fi: "tanssija", en: "woman dancing", emoji: "💃" },
+  ],
+
+  Places: [
+    { fi: "koulu", en: "school", emoji: "🏫" },
+    { fi: "sairaala", en: "hospital", emoji: "🏥" },
+    { fi: "lähikauppa", en: "convenience store", emoji: "🏪" },
+    { fi: "ruoka ja aterimet", en: "fork and knife with plate", emoji: "🍽️" },
+    { fi: "kansallispuisto", en: "national park", emoji: "🏞️" },
+    { fi: "kirjat", en: "books", emoji: "📚" },
+    { fi: "rautatieasema", en: "railway station", emoji: "🚉" },
+    { fi: "lentokoneen lähtö", en: "airplane departure", emoji: "🛫" },
+  ],
+};
+
+
+function categoryColor(category) {
+    let hash = 0;
+
+    for (let i = 0; i < category.length; i++) {
+        hash = (hash * 31 + category.charCodeAt(i)) >>> 0;
+    }
+
+    // Each channel: 8-F
+    const hex = "89ABCDEF";
+
+    const r = hex[(hash >> 8) & 7];
+    const g = hex[(hash >> 4) & 7];
+    const b = hex[hash & 7];
+
+    return `#${r}${g}${b}`;
+}
+
+function updateCategoryColor() {
+    const category = document.getElementById("category").value;
+
+    document.querySelector(".screen").style.backgroundColor =
+        categoryColor(category);
+}
+
+document.getElementById("category").addEventListener(
+    "change",
+    updateCategoryColor
+);
+
+// Apply initial colour
+updateCategoryColor();
+
+
+const categorySelect = document.querySelector("#category");
+const voiceSelect = document.querySelector("#voice");
+const current = document.querySelector("#current");
+const status = document.querySelector("#status");
+
+let voices = [];
+let items = [];
+let index = 0;
+let running = false;
+let timer;
+
+categorySelect.add(new Option("All categories", "all"));
+for (const name of Object.keys(groups)) {
+  categorySelect.add(new Option(name, name));
+}
+
+function refreshItems() {
+  const selected = categorySelect.value;
+  items = selected === "all"
+    ? Object.values(groups).flat()
+    : groups[selected];
+  index = 0;
+}
+
+categorySelect.addEventListener("change", refreshItems);
+refreshItems();
+
+function loadVoices() {
+  voices = speechSynthesis.getVoices();
+  voiceSelect.replaceChildren();
+
+  voices.forEach((voice, i) => {
+    voiceSelect.add(new Option(`${voice.name} (${voice.lang})`, String(i)));
+  });
+
+  status.textContent = voices.length
+    ? `webspeech initialised`
+    : "No speech voices found yet. Check your browser or device speech settings.";
+}
+
+speechSynthesis.addEventListener("voiceschanged", loadVoices);
+loadVoices();
+
+function findVoice(language) {
+  const selected = voices[Number(voiceSelect.value)];
+  if (selected && selected.lang.toLowerCase().startsWith(language)) {
+    return selected;
+  }
+  return voices.find(v => v.lang.toLowerCase().startsWith(language));
+}
+
+function speakPair() {
+  if (!running || items.length === 0) return;
+
+  const { fi: finnish, en: english, emoji } = items[index];
+  index = (index + 1) % items.length;
+
+  current.innerHTML =
+    `<big>${emoji}</big><br>` +
+    `<small>Suomi:</small> ${finnish}<br>` +
+    `<small>Englanti:</small> ${english}`;
+
+  const rate = Number(document.querySelector("#rate").value);
+  const pause = Math.max(0, Number(document.querySelector("#pause").value) || 0);
+  let repetitions = 0;
+
+  function speakFinnish() {
+    if (!running) return;
+
+    const fi = new SpeechSynthesisUtterance(finnish);
+    fi.lang = "fi-FI";
+    fi.rate = rate;
+
+    const fiVoice = findVoice("fi");
+    if (fiVoice) fi.voice = fiVoice;
+
+    fi.onend = speakEnglish;
+    fi.onerror = handleError;
+    speechSynthesis.speak(fi);
+  }
+
+  function speakEnglish() {
+    if (!running) return;
+
+    const en = new SpeechSynthesisUtterance(english);
+    en.lang = "en-US";
+    en.rate = rate;
+
+    const enVoice = findVoice("en");
+    if (enVoice) en.voice = enVoice;
+
+    en.onend = () => {
+      repetitions++;
+
+      if (running && repetitions < 3) {
+        speakFinnish();
+      } else if (running) {
+        timer = setTimeout(speakPair, pause);
+      }
+    };
+
+    en.onerror = handleError;
+    speechSynthesis.speak(en);
+  }
+
+  function handleError() {
+    status.textContent = "Speech failed. Check that speech voices are available.";
+    if (running) timer = setTimeout(speakPair, 1000);
+  }
+
+  speakFinnish();
+}
+
+document.querySelector("#start").onclick = () => {
+  if (running) return;
+  
+    const shuffle_value = document.querySelector("#shuffle").checked ;
+	if(shuffle_value==true)
+		shuffleItems();
+	console.log("shuffle "+	shuffle_value);
+  running = true;
+  status.textContent = "Loop running.";
+  speakPair();
+};
+
+document.querySelector("#stop").onclick = () => {
+  running = false;
+  clearTimeout(timer);
+  speechSynthesis.cancel();
+  status.textContent = "Stopped.";
+};
+
+function shuffleItems() {
+  items = [...items];
+
+  for (let i = items.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [items[i], items[j]] = [items[j], items[i]];
+  }
+
+  index = 0;
+}
+
+
+document.querySelector("#next").onclick = () => {
+  running = false;
+  clearTimeout(timer);
+  speechSynthesis.cancel();
+
+  if (items.length === 0) return;
+  const [finnish, english] = items[index];
+  index = (index + 1) % items.length;
+  current.textContent = `Finnish: ${finnish} — English: ${english}`;
+
+  const rate = Number(document.querySelector("#rate").value);
+  const fi = new SpeechSynthesisUtterance(finnish);
+  fi.lang = "fi-FI";
+  fi.rate = rate;
+  const fiVoice = findVoice("fi");
+  if (fiVoice) fi.voice = fiVoice;
+
+  const en = new SpeechSynthesisUtterance(english);
+  en.lang = "en-US";
+  en.rate = rate;
+  const enVoice = findVoice("en");
+  if (enVoice) en.voice = enVoice;
+
+  fi.onend = () => speechSynthesis.speak(en);
+  speechSynthesis.speak(fi);
+};
+</script>
+</body>
+</html>
