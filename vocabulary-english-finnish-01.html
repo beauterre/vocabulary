@@ -738,7 +738,7 @@ function speakPair() {
 
   const [finnish, english] = items[index];
   index = (index + 1) % items.length;
-  current.textContent = `English: ${english} — Finnish: ${finnish}`;
+  current.innerHTML  = `<small>English:</small> ${english} <br> <small>Finnish:</small> ${finnish}`;
 
   const rate = Number(document.querySelector("#rate").value);
   const pause = Math.max(0, Number(document.querySelector("#pause").value) || 0);
