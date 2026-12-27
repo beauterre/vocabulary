@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Finnish → English Vocabulary Lessons</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 1rem;
+      font: 1rem/1.5 system-ui, sans-serif;
+      color: #222;
+      background: #f7f7f7;
+    }
+
+    main {
+      max-width: 48rem;
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin: 0 0 1rem;
+      font-size: clamp(1.5rem, 6vw, 2rem);
+      line-height: 1.2;
+    }
+
+    .language-choice {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+      padding: 0.75rem 1rem;
+      background: #3498db;
+      border-radius: 0.5rem;
+    }
+
+    .language-choice img {
+      display: block;
+      width: auto;
+      height: 2.5rem;
+      object-fit: contain;
+    }
+
+    .lesson-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+      gap: 0.75rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .lesson-list a {
+      display: block;
+      padding: 0.75rem;
+      color: #fff;
+      background: #3498db;
+      border-radius: 0.4rem;
+      text-align: center;
+      text-decoration: none;
+    }
+
+    .lesson-list a:hover {
+      background: #237db5;
+    }
+
+    a:focus-visible {
+      outline: 3px solid #1769aa;
+      outline-offset: 3px;
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <h1 id="page-title"></h1>
+
+    <div class="language-choice" id="language-choice" aria-label="Lesson language direction"></div>
+
+    <ul class="lesson-list" id="lessons"></ul>
+  </main>
+
+  <script>
+    // Change these values to build a different language-direction index.
+    const from = "fi";
+    const to = "en";
+    const filePrefix = "vocabulary-finnish-english-";
+
+    const languageNames = {
+      en: "English",
+      fi: "Finnish",
+      bg: "Bulgarian",
+      es: "Spanish",
+      nl: "Dutch"
+    };
+
+    const flagFiles = {
+      en: "en.jpg",
+      fi: "fi.jpg",
+      bg: "bg.jpg",
+      es: "sp.jpg",
+      nl: "nl.jpg"
+    };
+
+    const fromName = languageNames[from];
+    const toName = languageNames[to];
+
+    document.title = `${fromName} → ${toName} Vocabulary Lessons`;
+    document.getElementById("page-title").textContent =
+      `${fromName} → ${toName} Vocabulary Lessons`;
+
+    const languageChoice = document.getElementById("language-choice");
+
+    for (const [language, altText] of [[from, fromName], [to, toName]]) {
+      if (language !== from) {
+        const arrow = document.createElement("img");
+        arrow.src = "arrow.png";
+        arrow.alt = "";
+        languageChoice.appendChild(arrow);
+      }
+
+      const flag = document.createElement("img");
+      flag.src = flagFiles[language];
+      flag.alt = altText;
+      languageChoice.appendChild(flag);
+    }
+
+    const lessons = document.getElementById("lessons");
+
+    for (let i = 1; i <= 10; i++) {
+      const number = String(i).padStart(2, "0");
+      const item = document.createElement("li");
+      const link = document.createElement("a");
+
+      link.href = `${filePrefix}${number}.html`;
+      link.textContent = `${from}-${to}-${number}`;
+
+      item.appendChild(link);
+      lessons.appendChild(item);
+    }
+  </script>
+</body>
+</html>

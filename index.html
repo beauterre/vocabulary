@@ -36,8 +36,9 @@
 
     video {
       display: block;
+      width: 150px;
+      height: 100px;
       max-width: 100%;
-      height: auto;
       margin-bottom: 1.5rem;
     }
 
@@ -60,16 +61,7 @@
       font-size: 1.25rem;
     }
 
-    .direction + .direction {
-      margin-top: 1rem;
-    }
-
-    .direction h3 {
-      margin: 0 0 0.35rem;
-      font-size: 1rem;
-    }
-
-    ul {
+    .language ul {
       display: flex;
       flex-wrap: wrap;
       gap: 0.5rem;
@@ -78,39 +70,33 @@
       list-style: none;
     }
 
-    li {
-      margin: 0;
-    }
-
-    a.vocab-link {
-      display: inline-block;
+    .vocab-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      min-width: 7rem;
+      min-height: 3rem;
       padding: 0.5rem 0.75rem;
-      color: #fff;
       background: #3498db;
       border-radius: 0.4rem;
       text-decoration: none;
     }
 
-    a.vocab-link:hover {
+    .vocab-link:hover {
       background: #237db5;
     }
-	.green
-	{
-      color: #3498db;
-    }
-	.blue
-	{
-      color: #2ecc71;
-    }
 
-    a.vocab-link:focus-visible {
+    .vocab-link:focus-visible {
       outline: 3px solid #1769aa;
       outline-offset: 3px;
     }
 
-    a.vocab-link.visited {
-      color: #123;
-      background: #2ecc71;
+    .vocab-link img {
+      display: block;
+      width: auto;
+      height: 2rem;
+      object-fit: contain;
     }
 
     .troubleshooting {
@@ -122,9 +108,7 @@
     }
 
     .troubleshooting ul {
-      display: block;
       padding-left: 1.25rem;
-      list-style: disc;
     }
 
     .troubleshooting li {
@@ -145,15 +129,13 @@
 
 <body>
   <main>
-    <h1><span class="green">LĪBA</span> <span class="blue">VÔYA</span></h1>
+    <h1><span style="color: #3498db;">LĪBA</span> <span style="color: #2ecc71;">VÔYA</span></h1>
     <h3>Free Language Trainers</h3>
 
     <video
       src="liba_voya_promo_small.mp4"
       controls
-      playsinline
-      width="150"
-      height="100">
+      playsinline>
     </video>
 
     <div id="languages" class="language-grid"></div>
@@ -197,64 +179,40 @@
       {
         name: "English ↔ Finnish",
         directions: [
-          {
-            name: "English → Finnish",
-            code: "en-fi",
-            prefix: "vocabulary-english-finnish-"
-          },
-          {
-            name: "Finnish → English",
-            code: "fi-en",
-            prefix: "vocabulary-finnish-english-"
-          }
+          { code: "en-fi", from: "en", to: "fi" },
+          { code: "fi-en", from: "fi", to: "en" }
         ]
       },
       {
         name: "English ↔ Bulgarian",
         directions: [
-          {
-            name: "English → Bulgarian",
-            code: "en-bg",
-            prefix: "vocabulary-english-bulgarian-"
-          },
-          {
-            name: "Bulgarian → English",
-            code: "bg-en",
-            prefix: "vocabulary-bulgarian-english-"
-          }
+          { code: "en-bg", from: "en", to: "bg" },
+          { code: "bg-en", from: "bg", to: "en" }
         ]
       },
       {
         name: "English ↔ Spanish",
         directions: [
-          {
-            name: "English → Spanish",
-            code: "en-es",
-            prefix: "vocabulary-english-spanish-"
-          },
-          {
-            name: "Spanish → English",
-            code: "es-en",
-            prefix: "vocabulary-spanish-english-"
-          }
+          { code: "en-es", from: "en", to: "es" },
+          { code: "es-en", from: "es", to: "en" }
         ]
       },
       {
         name: "English ↔ Dutch",
         directions: [
-          {
-            name: "English → Dutch",
-            code: "en-nl",
-            prefix: "vocabulary-english-dutch-"
-          },
-          {
-            name: "Dutch → English",
-            code: "nl-en",
-            prefix: "vocabulary-dutch-english-"
-          }
+          { code: "en-nl", from: "en", to: "nl" },
+          { code: "nl-en", from: "nl", to: "en" }
         ]
       }
     ];
+
+    const flagFiles = {
+      en: "en.jpg",
+      fi: "fi.jpg",
+      bg: "bg.jpg",
+      es: "sp.jpg",
+      nl: "nl.jpg"
+    };
 
     const container = document.getElementById("languages");
 
@@ -266,48 +224,37 @@
       heading.textContent = language.name;
       section.appendChild(heading);
 
+      const list = document.createElement("ul");
+
       for (const direction of language.directions) {
-        const directionSection = document.createElement("div");
-        directionSection.className = "direction";
+        const item = document.createElement("li");
+        const link = document.createElement("a");
 
-        const directionHeading = document.createElement("h3");
-        directionHeading.textContent = direction.name;
-        directionSection.appendChild(directionHeading);
+        link.href = `index-${direction.code}.html`;
+        link.className = "vocab-link";
+        link.setAttribute(
+          "aria-label",
+          `${direction.from.toUpperCase()} to ${direction.to.toUpperCase()} lessons`
+        );
 
-        const list = document.createElement("ul");
+        const sourceFlag = document.createElement("img");
+        sourceFlag.src = flagFiles[direction.from];
+        sourceFlag.alt = "";
 
-        for (let i = 1; i <= 10; i++) {
-          const number = String(i).padStart(2, "0");
-          const item = document.createElement("li");
-          const link = document.createElement("a");
+        const arrow = document.createElement("img");
+        arrow.src = "arrow.png";
+        arrow.alt = "";
 
-          link.href = `${direction.prefix}${number}.html`;
-          link.textContent = `${direction.code}-${number}`;
-          link.className = "vocab-link";
+        const targetFlag = document.createElement("img");
+        targetFlag.src = flagFiles[direction.to];
+        targetFlag.alt = "";
 
-          const visitedKey = `visited:${link.href}`;
-
-          try {
-            if (localStorage.getItem(visitedKey)) {
-              link.classList.add("visited");
-            }
-
-            link.addEventListener("click", () => {
-              localStorage.setItem(visitedKey, "true");
-              link.classList.add("visited");
-            });
-          } catch (error) {
-            // Links still work if browser storage is unavailable.
-          }
-
-          item.appendChild(link);
-          list.appendChild(item);
-        }
-
-        directionSection.appendChild(list);
-        section.appendChild(directionSection);
+        link.append(sourceFlag, arrow, targetFlag);
+        item.appendChild(link);
+        list.appendChild(item);
       }
 
+      section.appendChild(list);
       container.appendChild(section);
     }
   </script>
