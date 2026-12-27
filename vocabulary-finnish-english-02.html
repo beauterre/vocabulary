@@ -25,6 +25,19 @@
 	top:150px;
 	left:400px;
   }
+.flags img {
+    height: 50px !important;
+    width: auto !important;
+    max-height: 50px;
+    object-fit: contain;
+}
+
+.flags {
+    position: absolute;
+    top: 90px;
+    right: 90px;
+}
+
   .hidden { display:none; }
   #status { color: #555; }
 h1 {
@@ -53,6 +66,7 @@ h1 {
 <body>
 <div class="screen">
 	<h1>Finnish->English Vocabulary Builder</h1>
+	<div class="flags"><img src="fi.jpg"><img src="arrow.png"><img src="en.jpg"></div>
 	FREE FOR ALL: http://beauterre.github.io/vocabulary/
 	<label>Category:
 	  <select id="category"></select>
@@ -123,15 +137,15 @@ const groups = {
   ],
 
   "Objects and symbols": [
-    { fi: "kahvikuppi", en: "hot beverage", emoji: "☕" },
-    { fi: "kirja", en: "open book", emoji: "📖" },
+    { fi: "kahvikuppi", en: "coffee cup", emoji: "☕" },
+    { fi: "kirja", en: "book", emoji: "📖" },
     { fi: "lyijykynä", en: "pencil", emoji: "✏️" },
     { fi: "puhelin", en: "mobile phone", emoji: "📱" },
-    { fi: "koti", en: "house", emoji: "🏠" },
+    { fi: "koti", en: "home", emoji: "🏠" },
     { fi: "auto", en: "car", emoji: "🚗" },
     { fi: "lentokone", en: "airplane", emoji: "✈️" },
     { fi: "nuoli oikealle", en: "right arrow", emoji: "➡️" },
-    { fi: "valintamerkki", en: "check mark button", emoji: "✅" },
+    { fi: "valintamerkki", en: "check mark", emoji: "✅" },
     { fi: "kysymysmerkki", en: "question mark", emoji: "❓" },
   ],
 
