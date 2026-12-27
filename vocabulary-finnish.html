@@ -1,0 +1,841 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finnish–English Vocabulary Builder</title>
+<style>
+  body {
+    font: 16px system-ui, sans-serif;
+    max-width: 760px;
+    margin: 5px;
+    padding: 5px;
+  }
+  button, select, input {
+    font: inherit;
+    padding: .45rem;
+    margin: .25rem;
+  }
+  #current {
+    margin-top: 1.5rem;
+    font-size: 1.35rem;
+    min-height: 3rem;
+  }
+  .hidden { display:none; }
+  #status { color: #555; }
+  
+  .screen {
+    aspect-ratio: 16 / 9;
+
+    width: min(95vw, 1200px);
+    max-height: 90vh;
+
+	padding: 15px;
+    box-sizing: border-box;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+
+    background: #888;
+    border-radius: 12px;
+}
+</style>
+</head>
+<body>
+<div class="screen">
+	<h1>English-Finnish– Vocabulary Builder</h1>
+
+	<label>Category:
+	  <select id="category"></select>
+	</label></br>
+	<div class="hidden">
+	<label>Voice:
+	  <select id="voice"></select>
+	</label></br></div>
+	<label>Speed:
+	  <input id="rate" type="range" min="0.5" max="1.1" step="0.05" value="0.6">
+	</label></br>
+	<label>Randomised:
+	  <input id="shuffle" type="checkbox">
+	</label></br>
+	<label>Pause after each pair (ms):
+	  <input id="pause" type="number" min="0" max="10000" step="250" value="700">
+	</label></br>
+
+	<p>
+	  <button id="start">Start loop</button>
+	  <button id="stop">Stop</button>
+	  <button id="next">Speak next</button>
+	</p>
+
+	<div id="current"></div>
+	<div id="status"></div>
+</div> <!--  class="screen" -->
+
+<script>
+const groups = {
+  "Greetings": 
+[
+
+  // Greetings
+  ["hei", "hello, hi"],
+  ["terve", "hello, hi"],
+  ["moi", "hi, hello"],
+  ["moikka", "hi, hello"],
+  ["moro", "hi, hello"],
+  ["heippa", "hi, bye"],
+  ["heipä", "hi, hello"],
+  ["päivää", "good day, hello"],
+  ["hyvää huomenta", "good morning"],
+  ["hyvää päivää", "good afternoon, good day"],
+  ["hyvää iltaa", "good evening"],
+  ["tervehdys", "greetings"],
+  ["no terve", "well, hello"],
+  ["no moi", "well, hi"]
+  ],
+
+  "saying goodby": 
+[
+  // Saying goodbye
+  ["näkemiin", "goodbye"],
+  ["hei hei", "bye-bye"],
+  ["heippa", "bye"],
+  ["heipparallaa", "bye-bye, see you"],
+  ["moimoi", "bye-bye"],
+  ["moikka", "bye"],
+  ["moi moi", "bye-bye"],
+  ["moro moro", "bye-bye"],
+  ["moikka moi", "see you, bye"],
+  ["nähdään", "see you"],
+  ["nähdään myöhemmin", "see you later"],
+  ["palataan", "talk to you later"],
+  ["kuulemiin", "goodbye, talk to you later"],
+
+  ],
+
+  "Thanking someone": 
+[
+  // Thanking someone
+  ["kiitos", "thank you"],
+  ["kiitti", "thanks"],
+  ["kiitoksia", "thank you, thanks"],
+  ["kiitokset", "thanks, many thanks"],
+  ["paljon kiitoksia", "many thanks"],
+  ["tuhannet kiitokset", "thanks a million"],
+  ["iso kiitos", "a big thank you"],
+  ["suuret kiitokset", "many thanks"],
+  ["kiitti paljon", "thanks a lot"],
+  ["kiitos paljon", "thank you very much"],
+  ["tattis", "thanks, cheers"],
+  ["thänks", "thanks"],
+
+  ],
+
+  "Responding to thanks": 
+[
+  // Responding to thanks
+  ["ole hyvä", "you're welcome"],
+  ["eipä kestä", "you're welcome, no problem"],
+  ["ei kestä", "you're welcome, no problem"],
+  ["ei mitään", "it's nothing, no problem"],
+  ["ei se mitään", "it's okay, no problem"],
+  ["eipä mitään", "don't mention it"],
+  ["oleppa hyvä", "there you go, you're welcome"],
+
+  ],
+
+  "Yes and no": 
+[
+  // Yes and no
+  ["kyllä", "yes"],
+  ["joo", "yeah, yes"],
+  ["juu", "yes, yep"],
+  ["jep", "yep"],
+  ["jees", "yes, yeah"],
+  ["no joo", "well, yeah"],
+  ["ei", "no"],
+  ["en", "no, I don't"],
+  ["eipä", "not really, no"],
+  ["ehei", "no, certainly not"],
+  ["jaa", "oh, really"],
+  ["jaahas", "well then, I see"],
+
+  ],
+
+  "Asking how someone is": 
+[
+  // Asking how someone is
+  ["mitä kuuluu?", "how are you?"],
+  ["kuinka voit?", "how are you?"],
+  ["miten menee?", "how's it going?"],
+  ["mitäs kuuluu?", "how's it going?"],
+  ["moi, mitä kuuluu?", "hi, how are you?"],
+  ["ihan hyvää", "pretty good"],
+  ["hyvää kuuluu", "I'm doing well"],
+  ["ei kummempaa", "nothing special"],
+  ["ihan ok", "I'm alright"],
+  ["hyvin menee", "things are going well"],
+
+  ],
+
+  "Casual everyday expressions": 
+[
+  // Casual everyday expressions
+  ["selvä", "alright, understood"],
+  ["selvä homma", "alright, got it"],
+  ["sopii", "sounds good, that works"],
+  ["käy", "that works, okay"],
+  ["ihan sama", "whatever, it doesn't matter"],
+  ["ei haittaa", "no worries, it doesn't matter"],
+  ["ei se mitään", "it's okay, no worries"],
+  ["no niin", "alright, there we go"],
+  ["aivan", "exactly, I see"],
+  ["aijaa", "oh really?"],
+  ["ai jaa", "oh, I see"],
+  ["just niin", "exactly, that's right"],
+  ["totta kai", "of course"],
+  ["ilman muuta", "absolutely, of course"],
+  ["no problem", "no problem"],
+  ["ei ongelmaa", "no problem"],
+
+  ["hei", "hello"], ["näkemiin", "goodbye"], ["kiitos", "thank you"],
+  ["ole hyvä", "you're welcome"], ["kyllä", "yes"], ["ei", "no"],
+  ["anteeksi", "excuse me"], ["terve", "hello"],
+  ["hyvää huomenta", "good morning"], ["hyvää iltaa", "good evening"],
+  ["hyvää yötä", "good night"], ["ehkä", "maybe"], ["nyt", "now"],
+  ["tänään", "today"], ["huomenna", "tomorrow"], ["eilen", "yesterday"],
+  ["aina", "always"], ["joskus", "sometimes"], ["ei koskaan", "never"],
+  ["tässä", "here"], ["tuolla", "over there"], ["miksi", "why"],
+  ["mitä", "what"], ["missä", "where"], ["kuka", "who"],
+  ["milloin", "when"], ["miten", "how"], ["paljon", "a lot"],
+  ["vähän", "a little"], ["hyvä", "good"], ["huono", "bad"],
+  ["suuri", "big"], ["pieni", "small"], ["uusi", "new"], ["vanha", "old"],
+  ["nopea", "fast"], ["hidas", "slow"], ["helppo", "easy"], ["vaikea", "difficult"],
+
+  ["ja", "and"], ["tai", "or"], ["mutta", "but"], ["koska", "because"],
+  ["jos", "if"], ["sitten", "then"], ["myös", "also"], ["vain", "only"],
+  ["vielä", "still"], ["jo", "already"], ["ennen", "before"], ["jälkeen", "after"],
+  ["yhdessä", "together"], ["yksin", "alone"], ["uudelleen", "again"], ["valmis", "ready"],
+  ["oikea", "correct"], ["väärä", "wrong"], ["mahdollinen", "possible"], ["tärkeä", "important"],
+
+  ["minä", "I"], ["sinä", "you"], ["hän", "he"], ["me", "we"],
+  ["te", "you"], ["he", "they"], ["minun", "my"], ["sinun", "your"],
+  ["tämä", "this"], ["tuo", "that"], ["kaikki", "everything"], ["joku", "someone"],
+  ["jokin", "something"], ["kukaan", "anyone"], ["ei mitään", "nothing"],
+
+  ["ihminen", "person"], ["mies", "man"], ["nainen", "woman"],
+  ["lapsi", "child"], ["perhe", "family"], ["ystävä", "friend"],
+  ["äiti", "mother"], ["isä", "father"], ["sisko", "sister"], ["veli", "brother"],
+  ["poika", "boy"], ["tyttö", "girl"], ["opettaja", "teacher"],
+  ["opiskelija", "student"], ["lääkäri", "doctor"], ["naapuri", "neighbor"],
+  ["nimi", "name"], ["ihmiset", "people"], ["vieras", "guest"],
+
+  ["koti", "home"], ["talo", "house"], ["huone", "room"], ["keittiö", "kitchen"],
+  ["ovi", "door"], ["ikkuna", "window"], ["pöytä", "table"], ["tuoli", "chair"],
+  ["sänky", "bed"], ["lamppu", "lamp"], ["avain", "key"], ["puhelin", "phone"],
+  ["tietokone", "computer"], ["kirja", "book"], ["laukku", "bag"],
+  ["raha", "money"], ["kello", "clock"], ["peili", "mirror"], ["lattia", "floor"],
+  ["seinä", "wall"], ["katto", "ceiling"], ["portaat", "stairs"],
+
+  ["vesi", "water"], ["ruoka", "food"], ["kahvi", "coffee"], ["tee", "tea"],
+  ["maito", "milk"], ["leipä", "bread"], ["voi", "butter"], ["juusto", "cheese"],
+  ["omena", "apple"], ["banaani", "banana"], ["peruna", "potato"], ["keitto", "soup"],
+  ["liha", "meat"], ["kala", "fish"], ["suola", "salt"], ["sokeri", "sugar"],
+  ["aamiainen", "breakfast"], ["lounas", "lunch"], ["päivällinen", "dinner"],
+  ["nälkä", "hunger"], ["jano", "thirst"],
+
+  ["kauppa", "shop"], ["koulu", "school"], ["asema", "station"],
+  ["uloskäynti", "exit"], ["sisäänkäynti", "entrance"], ["tie", "road"],
+  ["katu", "street"], ["silta", "bridge"], ["risteys", "intersection"],
+  ["rakennus", "building"], ["kaupunki", "city"], ["kylä", "village"],
+  ["maa", "country"], ["puisto", "park"], ["metsä", "forest"],
+  ["kirjasto", "library"], ["sairaala", "hospital"], ["ravintola", "restaurant"],
+  ["hotelli", "hotel"], ["pankki", "bank"], ["pysäkki", "stop"],
+  ["lippu", "ticket"], ["kartta", "map"], ["osoite", "address"],
+
+  ["puu", "tree"], ["kasvi", "plant"], ["kukka", "flower"], ["ruoho", "grass"],
+  ["lehti", "leaf"], ["juuri", "root"], ["siemen", "seed"], ["multa", "soil"],
+  ["joki", "river"], ["järvi", "lake"], ["meri", "sea"], ["vuori", "mountain"],
+  ["taivas", "sky"], ["aurinko", "sun"], ["kuu", "moon"], ["tähti", "star"],
+  ["sade", "rain"], ["lumi", "snow"], ["tuuli", "wind"], ["pilvi", "cloud"],
+  ["kasvaa", "to grow"], ["kasvaminen", "growth"], ["istuttaa", "to plant"],
+  ["vihreä", "green"], ["ulkona", "outside"], ["sisällä", "inside"],
+
+  ["olla", "to be"], ["tehdä", "to do"], ["mennä", "to go"], ["tulla", "to come"],
+  ["nähdä", "to see"], ["katsoa", "to watch"], ["kuulla", "to hear"],
+  ["puhua", "to speak"], ["sanoa", "to say"], ["kysyä", "to ask"],
+  ["vastata", "to answer"], ["tietää", "to know"], ["ymmärtää", "to understand"],
+  ["oppia", "to learn"], ["lukea", "to read"], ["kirjoittaa", "to write"],
+  ["syödä", "to eat"], ["juoda", "to drink"], ["nukkua", "to sleep"],
+  ["kävellä", "to walk"], ["juosta", "to run"], ["avata", "to open"],
+  ["sulkea", "to close"], ["ostaa", "to buy"], ["myydä", "to sell"],
+  ["antaa", "to give"], ["ottaa", "to take"], ["auttaa", "to help"],
+  ["työskennellä", "to work"], ["asua", "to live"], ["odottaa", "to wait"],
+  ["rakentaa", "to build"], ["etsiä", "to search"], ["löytää", "to find"],
+  ["pitää", "to like"], ["haluta", "to want"], ["tarvita", "to need"],
+  ["muistaa", "to remember"], ["unohtaa", "to forget"], ["soittaa", "to call"],
+  ["matkustaa", "to travel"], ["ajaa", "to drive"], ["uida", "to swim"],
+
+  ["maanantai", "Monday"], ["tiistai", "Tuesday"], ["keskiviikko", "Wednesday"],
+  ["torstai", "Thursday"], ["perjantai", "Friday"], ["lauantai", "Saturday"],
+  ["sunnuntai", "Sunday"], ["viikonloppu", "weekend"], ["viikko", "week"],
+  ["päivä", "day"], ["viikonpäivä", "weekday"],
+
+  ["tammikuu", "January"], ["helmikuu", "February"], ["maaliskuu", "March"],
+  ["huhtikuu", "April"], ["toukokuu", "May"], ["kesäkuu", "June"],
+  ["heinäkuu", "July"], ["elokuu", "August"], ["syyskuu", "September"],
+  ["lokakuu", "October"], ["marraskuu", "November"], ["joulukuu", "December"],
+  ["kuukausi", "month"], ["vuosi", "year"], ["kevät", "spring"],
+  ["kesä", "summer"], ["syksy", "autumn"], ["talvi", "winter"],
+
+  ["nolla", "zero"], ["yksi", "one"], ["kaksi", "two"], ["kolme", "three"],
+  ["neljä", "four"], ["viisi", "five"], ["kuusi", "six"], ["seitsemän", "seven"],
+  ["kahdeksan", "eight"], ["yhdeksän", "nine"], ["kymmenen", "ten"],
+  ["yksitoista", "eleven"], ["kaksitoista", "twelve"], ["kolmetoista", "thirteen"],
+  ["neljätoista", "fourteen"], ["viisitoista", "fifteen"], ["kuusitoista", "sixteen"],
+  ["seitsemäntoista", "seventeen"], ["kahdeksantoista", "eighteen"],
+  ["yhdeksäntoista", "nineteen"], ["kaksikymmentä", "twenty"],
+  ["kolmekymmentä", "thirty"], ["neljäkymmentä", "forty"],
+  ["viisikymmentä", "fifty"], ["kuusikymmentä", "sixty"],
+  ["seitsemänkymmentä", "seventy"], ["kahdeksankymmentä", "eighty"],
+  ["yhdeksänkymmentä", "ninety"], ["sata", "one hundred"],
+  ["tuhat", "one thousand"],
+
+  ["punainen", "red"], ["sininen", "blue"], ["keltainen", "yellow"],
+  ["musta", "black"], ["valkoinen", "white"], ["harmaa", "gray"],
+  ["ruskea", "brown"], ["oranssi", "orange"], ["violetti", "purple"],
+  ["kaunis", "beautiful"], ["lämmin", "warm"], ["kylmä", "cold"],
+  ["kuuma", "hot"], ["puhdas", "clean"], ["likainen", "dirty"],
+  ["täysi", "full"], ["tyhjä", "empty"], ["auki", "open"], ["kiinni", "closed"],
+  ["pitkä", "long"], ["lyhyt", "short"], ["korkea", "high"], ["matala", "low"],
+  ["kevyt", "light"], ["painava", "heavy"], ["iloinen", "happy"],
+  ["surullinen", "sad"], ["väsynyt", "tired"], ["sairas", "sick"],
+  ["terve", "healthy"]
+]
+  ,
+
+  "People and family": 
+[
+  ["ihminen", "person"], ["mies", "man"], ["nainen", "woman"],
+  ["lapsi", "child"], ["perhe", "family"], ["ystävä", "friend"],
+  ["äiti", "mother"], ["isä", "father"], ["sisko", "sister"],
+  ["veli", "brother"], ["poika", "boy"], ["tyttö", "girl"],
+  ["opettaja", "teacher"], ["opiskelija", "student"], ["lääkäri", "doctor"],
+  ["naapuri", "neighbor"], ["nimi", "name"], ["kieli", "language"],
+
+  ["vauva", "baby"], ["nuori", "young person"], ["aikuinen", "adult"],
+  ["vanhus", "elder"], ["mummo", "grandmother"], ["isoäiti", "grandmother"],
+  ["vaari", "grandfather"], ["isoisä", "grandfather"], ["sukulainen", "relative"],
+  ["serkku", "cousin"], ["täti", "aunt"], ["setä", "uncle"],
+  ["eno", "uncle"], ["puoliso", "spouse"], ["aviomies", "husband"],
+  ["vaimo", "wife"], ["kumppani", "partner"], ["ystävätär", "female friend"],
+  ["ystävä", "friend"], ["luokkatoveri", "classmate"], ["työkaveri", "coworker"],
+  ["esimies", "supervisor"], ["työntekijä", "employee"], ["johtaja", "manager"],
+  ["asiakas", "customer"], ["vieras", "guest"], ["isäntä", "host"],
+  ["emäntä", "host"], ["myyjä", "salesperson"], ["poliisi", "police officer"],
+  ["palomies", "firefighter"], ["hoitaja", "nurse"], ["hammaslääkäri", "dentist"],
+  ["kokki", "cook"], ["kuljettaja", "driver"], ["taiteilija", "artist"],
+  ["kirjailija", "author"], ["muusikko", "musician"], ["näyttelijä", "actor"],
+  ["viljelijä", "farmer"], ["rakentaja", "builder"], ["tutkija", "researcher"],
+
+  ["etunimi", "first name"], ["sukunimi", "surname"], ["lempinimi", "nickname"],
+  ["ikä", "age"], ["syntymäpäivä", "birthday"], ["syntymäpaikka", "birthplace"],
+  ["osoite", "address"], ["puhelinnumero", "phone number"], ["sähköposti", "email"],
+  ["kotimaa", "homeland"], ["kansalaisuus", "citizenship"], ["ammatti", "profession"],
+  ["työ", "work"], ["koulu", "school"], ["luokka", "class"],
+  ["oppilas", "pupil"], ["yliopisto", "university"], ["kurssi", "course"],
+  ["opetus", "teaching"], ["kysymys", "question"], ["vastaus", "answer"],
+  ["sana", "word"], ["lause", "sentence"], ["kirjain", "letter"],
+  ["ääni", "sound"], ["ääntäminen", "pronunciation"], ["merkitys", "meaning"],
+  ["käännös", "translation"], ["suomi", "Finnish"], ["englanti", "English"],
+  ["ruotsi", "Swedish"], ["espanja", "Spanish"], ["ranska", "French"],
+  ["saksa", "German"], ["venäjä", "Russian"], ["arabia", "Arabic"],
+  ["kiina", "Chinese"], ["japani", "Japanese"], ["monikielinen", "multilingual"],
+
+  ["ystävällinen", "friendly"], ["kohtelias", "polite"], ["avulias", "helpful"],
+  ["rehellinen", "honest"], ["rauhallinen", "calm"], ["utelias", "curious"],
+  ["hauska", "funny"], ["vakava", "serious"], ["rohkea", "brave"],
+  ["ujo", "shy"], ["kiltti", "kind"], ["älykäs", "intelligent"],
+  ["luova", "creative"], ["ahkera", "hardworking"], ["laiska", "lazy"],
+  ["sosiaalinen", "sociable"], ["hiljainen", "quiet"], ["puhelias", "talkative"],
+  ["onnellinen", "happy"], ["ystävällisyys", "kindness"],
+
+  ["tavata", "to meet"], ["esitellä", "to introduce"], ["tervehtiä", "to greet"],
+  ["keskustella", "to converse"], ["kuunnella", "to listen"], ["kertoa", "to tell"],
+  ["kutsua", "to invite"], ["auttaa", "to help"], ["opettaa", "to teach"],
+  ["opiskella", "to study"], ["työskennellä", "to work"], ["asua", "to live"],
+  ["syntyä", "to be born"], ["kasvattaa", "to raise"], ["huolehtia", "to care for"],
+  ["jakaa", "to share"], ["nauraa", "to laugh"], ["hymyillä", "to smile"],
+  ["itkeä", "to cry"], ["muistaa", "to remember"], ["unohtaa", "to forget"]
+  ],
+
+"Home and objects": [
+  ["koti", "home"], ["talo", "house"], ["huone", "room"],
+  ["ovi", "door"], ["ikkuna", "window"], ["pöytä", "table"],
+  ["tuoli", "chair"], ["sänky", "bed"], ["valo", "light"],
+  ["avain", "key"], ["puhelin", "phone"], ["tietokone", "computer"],
+  ["kirja", "book"], ["laukku", "bag"], ["raha", "money"],
+  ["vesi", "water"], ["ruoka", "food"], ["kahvi", "coffee"],
+  ["tee", "tea"], ["maito", "milk"], ["leipä", "bread"],
+  ["omena", "apple"], ["kauppa", "shop"], ["koulu", "school"],
+  ["asema", "station"], ["vessa", "toilet"], ["uloskäynti", "exit"],
+
+  ["asunto", "apartment"], ["kerrostalo", "apartment building"],
+  ["mökki", "cottage"], ["piha", "yard"], ["parveke", "balcony"],
+  ["eteinen", "hallway"], ["olohuone", "living room"], ["makuuhuone", "bedroom"],
+  ["kylpyhuone", "bathroom"], ["sauna", "sauna"], ["varasto", "storage room"],
+  ["kaappi", "cabinet"], ["vaatekaappi", "wardrobe"], ["laatikko", "drawer"],
+  ["hylly", "shelf"], ["sohva", "sofa"], ["nojatuoli", "armchair"],
+  ["matto", "rug"], ["verho", "curtain"], ["peili", "mirror"],
+  ["lamppu", "lamp"], ["kattolamppu", "ceiling lamp"], ["pistorasia", "socket"],
+  ["sähköjohto", "power cord"], ["seinäkello", "wall clock"], ["herätyskello", "alarm clock"],
+
+  ["katto", "roof"], ["seinä", "wall"], ["lattia", "floor"],
+  ["portaat", "stairs"], ["kaide", "railing"], ["lukko", "lock"],
+  ["kahva", "handle"], ["kynnys", "threshold"], ["kattoikkuna", "skylight"],
+  ["savupiippu", "chimney"], ["patteri", "radiator"], ["hana", "faucet"],
+  ["suihku", "shower"], ["amme", "bathtub"], ["pesuallas", "sink"],
+  ["peite", "blanket"], ["tyyny", "pillow"], ["lakana", "sheet"],
+  ["pyyhe", "towel"], ["saippua", "soap"], ["shampoo", "shampoo"],
+  ["hammasharja", "toothbrush"], ["hammastahna", "toothpaste"],
+
+  ["jääkaappi", "refrigerator"], ["pakastin", "freezer"], ["liesi", "stove"],
+  ["uuni", "oven"], ["mikroaaltouuni", "microwave"], ["astianpesukone", "dishwasher"],
+  ["pesukone", "washing machine"], ["kuivausrumpu", "dryer"], ["imuri", "vacuum cleaner"],
+  ["leivänpaahdin", "toaster"], ["kahvinkeitin", "coffee maker"], ["vedenkeitin", "kettle"],
+  ["kattila", "pot"], ["paistinpannu", "frying pan"], ["kansi", "lid"],
+  ["lautanen", "plate"], ["kulho", "bowl"], ["kuppi", "cup"],
+  ["lasi", "glass"], ["muki", "mug"], ["lusikka", "spoon"],
+  ["haarukka", "fork"], ["veitsi", "knife"], ["kauha", "ladle"],
+  ["leikkuulauta", "cutting board"], ["pullonavaaja", "bottle opener"],
+
+  ["vaate", "garment"], ["takki", "coat"], ["paita", "shirt"],
+  ["housut", "trousers"], ["mekko", "dress"], ["hame", "skirt"],
+  ["sukat", "socks"], ["kengät", "shoes"], ["saappaat", "boots"],
+  ["hattu", "hat"], ["käsine", "glove"], ["huivi", "scarf"],
+  ["pyykkikori", "laundry basket"], ["henkari", "clothes hanger"], ["silitysrauta", "iron"],
+
+  ["lompakko", "wallet"], ["kolikko", "coin"], ["seteli", "banknote"],
+  ["passi", "passport"], ["henkilökortti", "identity card"], ["lippu", "ticket"],
+  ["sateenvarjo", "umbrella"], ["silmälasit", "glasses"], ["aurinkolasit", "sunglasses"],
+  ["kannettava tietokone", "laptop"], ["näppäimistö", "keyboard"], ["hiiri", "mouse"],
+  ["näyttö", "screen"], ["laturi", "charger"], ["kuulokkeet", "headphones"],
+  ["kamera", "camera"], ["tulostin", "printer"], ["kauko-ohjain", "remote control"],
+  ["paristo", "battery"], ["taskulamppu", "flashlight"], ["muistikirja", "notebook"],
+  ["kynä", "pen"], ["lyijykynä", "pencil"], ["pyyhekumi", "eraser"],
+  ["sakset", "scissors"], ["teippi", "tape"], ["liima", "glue"],
+
+  ["roskakori", "wastebasket"], ["roskapussi", "trash bag"], ["luuta", "broom"],
+  ["harja", "brush"], ["moppi", "mop"], ["ämpäri", "bucket"],
+  ["pesuaine", "cleaner"], ["astianpesuaine", "dish soap"], ["sieni", "sponge"],
+  ["pöly", "dust"], ["pyykki", "laundry"], ["roska", "litter"],
+
+  ["soittokello", "doorbell"], ["palovaroitin", "smoke alarm"],
+  ["ensiapulaukku", "first aid kit"], ["työkalupakki", "toolbox"],
+  ["vasara", "hammer"], ["ruuvimeisseli", "screwdriver"], ["naula", "nail"],
+  ["ruuvi", "screw"], ["mittanauha", "tape measure"], ["tikapuut", "ladder"],
+  ["ompeluneula", "sewing needle"], ["lanka", "thread"], ["nappi", "button"]
+]
+
+,  "Places and outdoors": [
+    ["tie", "road"], ["katu", "street"], ["polku", "path"],
+    ["rakennus", "building"], ["kaupunki", "city"], ["kylä", "village"],
+    ["maa", "country"], ["puisto", "park"], ["metsä", "forest"],
+    ["puu", "tree"], ["kasvi", "plant"], ["kukka", "flower"],
+    ["ruoho", "grass"], ["lehti", "leaf"], ["juuri", "root"],
+    ["siemen", "seed"], ["maa-aines", "soil"], ["joki", "river"],
+    ["järvi", "lake"], ["meri", "sea"], ["vuori", "mountain"],
+    ["taivas", "sky"], ["aurinko", "sun"], ["kuu", "moon"],
+    ["tähti", "star"], ["sade", "rain"], ["lumi", "snow"],
+    ["ilma", "air"], ["kasvaa", "to grow"], ["kasvaminen", "growing"],
+    ["vihreä", "green"], ["ulkona", "outside"], ["sisällä", "inside"]
+  ],
+
+"Connecting Ideas": [
+  // Ordering and structuring ideas
+  ["ensinnäkin", "firstly, first of all"],
+  ["toiseksi", "secondly"],
+  ["kolmanneksi", "thirdly"],
+  ["seuraavaksi", "next"],
+  ["sitten", "then"],
+  ["sen jälkeen", "after that"],
+  ["sitä ennen", "before that"],
+  ["lopuksi", "lastly, finally"],
+  ["viimeiseksi", "last"],
+
+  // Adding information
+  ["lisäksi", "additionally, in addition"],
+  ["myös", "also"],
+  ["samoin", "likewise"],
+  ["samaten", "similarly"],
+  ["tämän lisäksi", "in addition to this"],
+  ["sen lisäksi", "besides, furthermore"],
+  ["vieläpä", "furthermore, even"],
+  ["kaiken lisäksi", "on top of everything"],
+  ["ennen kaikkea", "above all"],
+  ["yhtä lailla", "equally"],
+
+  // Contrasting ideas
+  ["mutta", "but"],
+  ["kuitenkin", "however"],
+  ["toisaalta", "on the other hand"],
+  ["vaikka", "although, even though"],
+  ["siitä huolimatta", "despite that"],
+  ["silti", "nevertheless, still"],
+  ["sen sijaan", "instead"],
+  ["päinvastoin", "on the contrary"],
+  ["kun taas", "whereas"],
+  ["toisin kuin", "unlike"],
+
+  // Explaining reasons
+  ["koska", "because"],
+  ["sillä", "for, because"],
+  ["sen takia", "because of that"],
+  ["siksi", "therefore, that's why"],
+  ["tämän vuoksi", "for this reason"],
+  ["johtuen siitä, että", "due to the fact that"],
+  ["nimittäin", "namely, you see"],
+  ["siitä syystä", "for that reason"],
+
+  // Expressing consequences
+  ["joten", "so"],
+  ["näin ollen", "consequently"],
+  ["sen seurauksena", "as a result"],
+  ["tämän seurauksena", "as a consequence"],
+  ["tästä johtuen", "consequently"],
+  ["siitä seuraa, että", "it follows that"],
+  ["tämän ansiosta", "thanks to this"],
+
+  // Giving examples and clarifying
+  ["esimerkiksi", "for example"],
+  ["kuten", "like"],
+  ["muun muassa", "among other things"],
+  ["toisin sanoen", "in other words"],
+  ["eli", "meaning"],
+  ["tarkemmin sanottuna", "more precisely"],
+  ["erityisesti", "especially"],
+  ["voidaan mainita", "one can mention"],
+
+  // Expressing opinions and emphasis
+  ["mielestäni", "in my opinion"],
+  ["omasta mielestäni", "in my own opinion"],
+  ["itse asiassa", "in fact"],
+  ["tietenkin", "of course"],
+  ["epäilemättä", "undoubtedly"],
+  ["on selvää, että", "it is clear that"],
+  ["voidaan todeta, että", "it can be stated that"],
+
+  // Concluding ideas
+  ["loppujen lopuksi", "after all, ultimately"],
+  ["kaiken kaikkiaan", "all in all"],
+  ["yhteenvetona", "in summary"],
+  ["lyhyesti sanottuna", "in short"],
+  ["kaiken tämän perusteella", "based on all this"],
+  ["kaiken päätteeksi", "to conclude"],
+  ["voidaan päätellä, että", "it can be concluded that"],
+  ["lopputuloksena", "as a final result"],
+
+  // Time and progression
+  ["aluksi", "initially, at first"],
+  ["alussa", "in the beginning"],
+  ["sillä välin", "meanwhile"],
+  ["samaan aikaan", "at the same time"],
+  ["myöhemmin", "later"],
+  ["vähitellen", "gradually"],
+  ["ajan myötä", "over time"],
+  ["lopulta", "eventually"],
+  ["ennen pitkää", "sooner or later"],
+  ["nykyään", "nowadays"]
+],
+
+  "Common actions": [
+    ["olla", "to be"], ["tehdä", "to do"], ["mennä", "to go"],
+    ["tulla", "to come"], ["nähdä", "to see"], ["katsoa", "to look"],
+    ["kuulla", "to hear"], ["puhua", "to speak"], ["sanoa", "to say"],
+    ["kysyä", "to ask"], ["vastata", "to answer"], ["tietää", "to know"],
+    ["ymmärtää", "to understand"], ["oppia", "to learn"], ["lukea", "to read"],
+    ["kirjoittaa", "to write"], ["syödä", "to eat"], ["juoda", "to drink"],
+    ["nukkua", "to sleep"], ["kävellä", "to walk"], ["juosta", "to run"],
+    ["avata", "to open"], ["sulkea", "to close"], ["ostaa", "to buy"],
+    ["antaa", "to give"], ["ottaa", "to take"], ["auttaa", "to help"],
+    ["työskennellä", "to work"], ["asua", "to reside"],
+    ["odottaa", "to wait"], ["rakentaa", "to build"], ["istuttaa", "to plant"]
+  ],
+
+  "Days of the week": [
+    ["maanantai", "Monday"], ["tiistai", "Tuesday"], ["keskiviikko", "Wednesday"],
+    ["torstai", "Thursday"], ["perjantai", "Friday"], ["lauantai", "Saturday"],
+    ["sunnuntai", "Sunday"]
+  ],
+
+  "Months": [
+    ["tammikuu", "January"], ["helmikuu", "February"], ["maaliskuu", "March"],
+    ["huhtikuu", "April"], ["toukokuu", "May"], ["kesäkuu", "June"],
+    ["heinäkuu", "July"], ["elokuu", "August"], ["syyskuu", "September"],
+    ["lokakuu", "October"], ["marraskuu", "November"], ["joulukuu", "December"]
+  ],
+
+  "Numbers": [
+    ["nolla", "zero"], ["yksi", "one"], ["kaksi", "two"], ["kolme", "three"],
+    ["neljä", "four"], ["viisi", "five"], ["kuusi", "six"], ["seitsemän", "seven"],
+    ["kahdeksan", "eight"], ["yhdeksän", "nine"], ["kymmenen", "ten"],
+    ["yksitoista", "eleven"], ["kaksitoista", "twelve"], ["kolmetoista", "thirteen"],
+    ["neljätoista", "fourteen"], ["viisitoista", "fifteen"], ["kuusitoista", "sixteen"],
+    ["seitsemäntoista", "seventeen"], ["kahdeksantoista", "eighteen"],
+    ["yhdeksäntoista", "nineteen"], ["kaksikymmentä", "twenty"],
+    ["kolmekymmentä", "thirty"], ["neljäkymmentä", "forty"],
+    ["viisikymmentä", "fifty"], ["kuusikymmentä", "sixty"],
+    ["seitsemänkymmentä", "seventy"], ["kahdeksankymmentä", "eighty"],
+    ["yhdeksänkymmentä", "ninety"], ["sata", "one hundred"],
+    ["tuhat", "one thousand"]
+  ],
+
+  "Colors and describing things": [
+  ["punainen", "red"], ["sininen", "blue"], ["keltainen", "yellow"],
+  ["vihreä", "green"], ["musta", "black"], ["valkoinen", "white"],
+  ["harmaa", "gray"], ["ruskea", "brown"], ["kaunis", "beautiful"],
+  ["lämmin", "warm"], ["kylmä", "cold"], ["kuuma", "hot"],
+  ["puhdas", "clean"], ["likainen", "dirty"], ["täysi", "full"],
+  ["tyhjä", "empty"], ["auki", "open"], ["kiinni", "closed"],
+
+  ["oranssi", "orange"], ["violetti", "purple"], ["vaaleanpunainen", "pink"],
+  ["turkoosi", "turquoise"], ["beige", "beige"], ["kultainen", "golden"],
+  ["hopeinen", "silver"], ["vaalea", "light-colored"], ["tumma", "dark-colored"],
+  ["värikäs", "colorful"], ["väritön", "colorless"],
+
+  ["iso", "big"], ["pieni", "small"], ["suuri", "large"], ["vähäinen", "minor"],
+  ["pitkä", "long"], ["lyhyt", "short"], ["korkea", "high"], ["matala", "low"],
+  ["leveä", "wide"], ["kapea", "narrow"], ["paksu", "thick"], ["ohut", "thin"],
+  ["painava", "heavy"], ["kevyt", "light"], ["vahva", "strong"], ["heikko", "weak"],
+  ["nopea", "fast"], ["hidas", "slow"], ["uusi", "new"], ["vanha", "old"],
+  ["nuori", "young"], ["vanhanaikainen", "old-fashioned"], ["moderni", "modern"],
+  ["pehmeä", "soft"], ["kova", "hard"], ["sileä", "smooth"], ["karhea", "rough"],
+  ["märkä", "wet"], ["kuiva", "dry"], ["terävä", "sharp"], ["pyöreä", "round"],
+  ["suora", "straight"], ["vino", "slanted"], ["tasainen", "even"],
+
+  ["hyvä", "good"], ["huono", "bad"], ["helppo", "easy"], ["vaikea", "difficult"],
+  ["oikea", "correct"], ["väärä", "wrong"], ["tärkeä", "important"],
+  ["mahdollinen", "possible"], ["mahdoton", "impossible"], ["valmis", "ready"],
+  ["vapaa", "free"], ["varattu", "occupied"], ["sopiva", "suitable"],
+  ["erilainen", "different"], ["samanlainen", "similar"], ["tavallinen", "ordinary"],
+  ["erikoinen", "unusual"], ["siisti", "neat"], ["sotkuinen", "messy"],
+  ["rikki", "broken"], ["ehjä", "intact"], ["turvallinen", "safe"],
+  ["vaarallinen", "dangerous"], ["hiljainen", "quiet"], ["äänekäs", "loud"],
+  ["valoisa", "bright"], ["pimeä", "dark"], ["selkeä", "clear"],
+  ["epäselvä", "unclear"], ["täsmällinen", "precise"], ["epätarkka", "inaccurate"],
+
+  ["iloinen", "happy"], ["surullinen", "sad"], ["vihainen", "angry"],
+  ["rauhallinen", "calm"], ["väsynyt", "tired"], ["virkeä", "alert"],
+  ["terve", "healthy"], ["sairas", "ill"], ["nälkäinen", "hungry"],
+  ["janoinen", "thirsty"], ["onnellinen", "happy"], ["yllättynyt", "surprised"],
+  ["huolestunut", "worried"], ["innostunut", "excited"], ["ylpeä", "proud"],
+
+  ["viileä", "cool"], ["leuto", "mild"], ["jäinen", "icy"], ["luminen", "snowy"],
+  ["aurinkoinen", "sunny"], ["pilvinen", "cloudy"], ["sateinen", "rainy"],
+  ["tuulinen", "windy"], ["sumuinen", "foggy"], ["pakkasasteinen", "below freezing"],
+  ["tulinen", "spicy"], ["makea", "sweet"], ["hapan", "sour"], ["suolainen", "salty"],
+  ["karvas", "bitter"], ["tuore", "fresh"], ["kypsä", "ripe"], ["raaka", "raw"]
+]
+
+};
+
+
+function categoryColor(category) {
+    let hash = 0;
+
+    for (let i = 0; i < category.length; i++) {
+        hash = (hash * 31 + category.charCodeAt(i)) >>> 0;
+    }
+
+    // Each channel: 8-F
+    const hex = "89ABCDEF";
+
+    const r = hex[(hash >> 8) & 7];
+    const g = hex[(hash >> 4) & 7];
+    const b = hex[hash & 7];
+
+    return `#${r}${g}${b}`;
+}
+
+function updateCategoryColor() {
+    const category = document.getElementById("category").value;
+
+    document.querySelector(".screen").style.backgroundColor =
+        categoryColor(category);
+}
+
+document.getElementById("category").addEventListener(
+    "change",
+    updateCategoryColor
+);
+
+// Apply initial colour
+updateCategoryColor();
+
+
+const categorySelect = document.querySelector("#category");
+const voiceSelect = document.querySelector("#voice");
+const current = document.querySelector("#current");
+const status = document.querySelector("#status");
+
+let voices = [];
+let items = [];
+let index = 0;
+let running = false;
+let timer;
+
+categorySelect.add(new Option("All categories", "all"));
+for (const name of Object.keys(groups)) {
+  categorySelect.add(new Option(name, name));
+}
+
+function refreshItems() {
+  const selected = categorySelect.value;
+  items = selected === "all"
+    ? Object.values(groups).flat()
+    : groups[selected];
+  index = 0;
+}
+
+categorySelect.addEventListener("change", refreshItems);
+refreshItems();
+
+function loadVoices() {
+  voices = speechSynthesis.getVoices();
+  voiceSelect.replaceChildren();
+
+  voices.forEach((voice, i) => {
+    voiceSelect.add(new Option(`${voice.name} (${voice.lang})`, String(i)));
+  });
+
+  status.textContent = voices.length
+    ? `webspeech initialised`
+    : "No speech voices found yet. Check your browser or device speech settings.";
+}
+
+speechSynthesis.addEventListener("voiceschanged", loadVoices);
+loadVoices();
+
+function findVoice(language) {
+  const selected = voices[Number(voiceSelect.value)];
+  if (selected && selected.lang.toLowerCase().startsWith(language)) {
+    return selected;
+  }
+  return voices.find(v => v.lang.toLowerCase().startsWith(language));
+}
+
+function speakPair() {
+  if (!running || items.length === 0) return;
+
+  const [finnish, english] = items[index];
+  index = (index + 1) % items.length;
+  current.textContent = `English: ${english} — Finnish: ${finnish}`;
+
+  const rate = Number(document.querySelector("#rate").value);
+  const pause = Math.max(0, Number(document.querySelector("#pause").value) || 0);
+  let repetitions = 0;
+
+  function speakEnglish() {
+    if (!running) return;
+
+    const en = new SpeechSynthesisUtterance(english);
+    en.lang = "en-US";
+    en.rate = rate;
+    const enVoice = findVoice("en");
+    if (enVoice) en.voice = enVoice;
+
+    en.onend = speakFinnish;
+    en.onerror = handleError;
+    speechSynthesis.speak(en);
+  }
+
+  function speakFinnish() {
+    if (!running) return;
+
+    const fi = new SpeechSynthesisUtterance(finnish);
+    fi.lang = "fi-FI";
+    fi.rate = rate;
+    const fiVoice = findVoice("fi");
+    if (fiVoice) fi.voice = fiVoice;
+
+    fi.onend = () => {
+      repetitions++;
+      if (running && repetitions < 3) {
+        speakEnglish();
+      } else if (running) {
+        timer = setTimeout(speakPair, pause);
+      }
+    };
+    fi.onerror = handleError;
+    speechSynthesis.speak(fi);
+  }
+
+  function handleError() {
+    status.textContent = "Speech failed. Check that speech voices are available.";
+    if (running) timer = setTimeout(speakPair, 1000);
+  }
+
+  speakEnglish();
+}
+
+document.querySelector("#start").onclick = () => {
+  if (running) return;
+  
+    const shuffle_value = document.querySelector("#shuffle").checked ;
+	if(shuffle_value==true)
+		shuffleItems();
+	console.log("shuffle "+	shuffle_value);
+  running = true;
+  status.textContent = "Loop running.";
+  speakPair();
+};
+
+document.querySelector("#stop").onclick = () => {
+  running = false;
+  clearTimeout(timer);
+  speechSynthesis.cancel();
+  status.textContent = "Stopped.";
+};
+
+function shuffleItems() {
+  items = [...items];
+
+  for (let i = items.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [items[i], items[j]] = [items[j], items[i]];
+  }
+
+  index = 0;
+}
+
+
+document.querySelector("#next").onclick = () => {
+  running = false;
+  clearTimeout(timer);
+  speechSynthesis.cancel();
+
+  if (items.length === 0) return;
+  const [finnish, english] = items[index];
+  index = (index + 1) % items.length;
+  current.textContent = `Finnish: ${finnish} — English: ${english}`;
+
+  const rate = Number(document.querySelector("#rate").value);
+  const fi = new SpeechSynthesisUtterance(finnish);
+  fi.lang = "fi-FI";
+  fi.rate = rate;
+  const fiVoice = findVoice("fi");
+  if (fiVoice) fi.voice = fiVoice;
+
+  const en = new SpeechSynthesisUtterance(english);
+  en.lang = "en-US";
+  en.rate = rate;
+  const enVoice = findVoice("en");
+  if (enVoice) en.voice = enVoice;
+
+  fi.onend = () => speechSynthesis.speak(en);
+  speechSynthesis.speak(fi);
+};
+</script>
+</body>
+</html>
