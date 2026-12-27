@@ -33,11 +33,21 @@
       margin: 0 0 1.25rem;
       font-size: 1rem;
     }
-
+	
+    .video {
+		position: fixed;
+		right:10px;
+    }
+	#playVideo
+	 {
+		position: fixed;
+		top:10px;
+		width: 100px;
+    }
     video {
-      display: block;
-      width: 150px;
-      height: 100px;
+      display: inline-block;
+      width: 100px;
+      height: 75px;
       max-width: 100%;
       margin-bottom: 1.5rem;
     }
@@ -129,14 +139,16 @@
 
 <body>
   <main>
+    <div class="video">
+	<button id="playVideo">play promo</button>
+		<video
+		  src="liba_voya_promo_small.mp4"
+		  playsinline>
+		</video>
+	</div>
     <h1><span style="color: #3498db;">LĪBA</span> <span style="color: #2ecc71;">VÔYA</span></h1>
     <h3>Free Language Trainers</h3>
 
-    <video
-      src="liba_voya_promo_small.mp4"
-      controls
-      playsinline>
-    </video>
 
     <div id="languages" class="language-grid"></div>
 
@@ -174,6 +186,28 @@
     </section>
   </main>
 
+<script>
+  const playButton = document.getElementById("playVideo");
+  const promoVideo = document.querySelector(".video video");
+
+  playButton.addEventListener("click", async () => {
+    if (promoVideo.paused) {
+      try {
+        await promoVideo.play();
+        playButton.textContent = "pause promo";
+      } catch (error) {
+        playButton.textContent = "could not play";
+      }
+    } else {
+      promoVideo.pause();
+      playButton.textContent = "play promo";
+    }
+  });
+
+  promoVideo.addEventListener("ended", () => {
+    playButton.textContent = "play promo";
+  });
+</script>
   <script>
     const languages = [
       {
