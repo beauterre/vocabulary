@@ -5,82 +5,187 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Finnish->English Vocabulary Builder</title>
 <style>
-  body {
-    font: 16px system-ui, sans-serif;
-    max-width: 760px;
-    margin: 5px;
-    padding: 5px;
-  }
-  button, select, input {
-    font: inherit;
-    padding: .45rem;
-    margin: .25rem;
-  }
-  #current {
-    margin-top: 1.5rem;
-    font-size: 1.35rem;
-    min-height: 3rem;
-	font-size: 3rem;
-	position: absolute;
-	top:150px;
-	left:400px;
-  }
-.flags img {
-    height: 100px;
-}
-
-.flags {
-    position: absolute;
-    top: 90px;
-    right: 90px;
-}
-
-  .hidden { display:none; }
-  #status { color: #555; }
-h1 {
-  color: rgba(0,0,0,0.8);
-  margin-top: 0;
-  margin-bottom: 0.5em;
-}
-	.screen {
-    aspect-ratio: 16 / 9;
-
-    width: min(95vw, 1200px);
-    max-height: 90vh;
-
-	padding: 15px;
+  * {
     box-sizing: border-box;
+  }
 
+  body {
+    margin: 0;
+    padding: 0.75rem;
+    color: #17324a;
+    background: #f3f8fc;
+    font: 1rem/1.5 system-ui, sans-serif;
+  }
+
+  .screen {
+    width: 100%;
+    max-width: 75rem;
+    min-height: 70vh;
+    margin: 0 auto;
+    padding: 1rem;
     display: flex;
     flex-direction: column;
-    justify-content: flex-start;
-
-    background: #888;
+    gap: 0.75rem;
+    background: #2ecc71;
     border-radius: 12px;
-}
+  }
+
+  h1 {
+    margin: 0;
+    color: #fff;
+    font-size: clamp(1.4rem, 6vw, 2rem);
+    line-height: 1.2;
+  }
+
+  .flags {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .flags img {
+    width: auto;
+    height: clamp(2.5rem, 6vw, 2rem);
+    object-fit: contain;
+  }
+
+  .screen a {
+    color: #fff;
+    overflow-wrap: anywhere;
+  }
+
+  label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+    color: #fff;
+  }
+
+  button,
+  select,
+  input {
+    max-width: 100%;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    border: 0;
+    border-radius: 0.5rem;
+    font: inherit;
+  }
+
+  select,
+  input[type="number"] {
+    color: #17324a;
+    background: #fff;
+  }
+
+  input[type="range"] {
+    accent-color: #2ecc71;
+  }
+
+  input[type="checkbox"] {
+    width: 1.25rem;
+    height: 1.25rem;
+    accent-color: #2ecc71;
+  }
+
+  button {
+    color: #123;
+    background: #2ecc71;
+    cursor: pointer;
+  }
+
+  button:hover {
+    background: #27ae60;
+  }
+
+  button:focus-visible,
+  select:focus-visible,
+  input:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 2px;
+  }
+
+  #current {
+    position: static;
+    min-height: 3rem;
+    margin-top: 0.5rem;
+    color: #fff;
+    font-size: clamp(1.5rem, 8vw, 3rem);
+    overflow-wrap: anywhere;
+  }
+
+  #current small {
+    font-size: 0.5em;
+  }
+
+  #status {
+    color: #fff;
+  }
+
+  .hidden {
+    display: none;
+  }
+
+  @media (min-width: 850px) {
+    body {
+      padding: 1.5rem;
+    }
+
+    .screen {
+      min-height: 0;
+      padding: 1.5rem;
+      gap: 1rem;
+    }
+
+    .flags {
+      position: absolute;
+      top: 1.5rem;
+      right: 1.5rem;
+    }
+
+    .screen {
+      position: relative;
+    }
+
+    #current {
+      margin-top: 1rem;
+    }
+  }
 </style>
 </head>
 <body>
 <div class="screen">
 	<h1>Finnish->English Vocabulary Builder</h1>
 	<div class="flags"><img src="fi.jpg"><img src="arrow.png"><img src="en.jpg"></div>
-	FREE FOR ALL: http://beauterre.github.io/vocabulary/
+<div>
+
+  <iframe
+    src="animated-logo.html"
+    width="150"
+    height="100"
+    title="Animated logo"
+    style="border: 0;"
+    loading="lazy">
+  </iframe>
+  <small>FREE FOR ALL: http://beauterre.github.io/vocabulary/</small>
+</div>
 	<label>Category:
 	  <select id="category"></select>
-	</label></br>
+	</label><br>
 	<div class="hidden">
 	<label>Voice:
 	  <select id="voice"></select>
-	</label></br></div>
+	</label><br></div>
 	<label>Speed:
 	  <input id="rate" type="range" min="0.5" max="1.1" step="0.05" value="0.6">
-	</label></br>
+	</label><br>
 	<label>Randomised:
 	  <input id="shuffle" type="checkbox">
-	</label></br>
+	</label><br>
 	<label>Pause after each pair (ms):
 	  <input id="pause" type="number" min="0" max="10000" step="250" value="700">
-	</label></br>
+	</label><br>
 
 	<p>
 	  <button id="start">Start loop</button>
@@ -222,6 +327,8 @@ const groups = {
 
 function categoryColor(category) {
     let hash = 0;
+	console.log("categoryColor"+category)
+	if(category=="") return "#3edc81";
 
     for (let i = 0; i < category.length; i++) {
         hash = (hash * 31 + category.charCodeAt(i)) >>> 0;
@@ -375,7 +482,16 @@ document.querySelector("#start").onclick = () => {
 	console.log("shuffle "+	shuffle_value);
   running = true;
   status.textContent = "Loop running.";
+  
+  
+  
+  
   speakPair();
+  const current = document.querySelector("#current");
+  current.scrollIntoView({
+    behavior: "smooth",
+    block: "center"
+  });
 };
 
 document.querySelector("#stop").onclick = () => {
