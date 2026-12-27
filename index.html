@@ -24,20 +24,38 @@
     }
 
     h1 {
-      margin: 0 0 1.5rem;
+      margin: 0 0 0.5rem;
       font-size: clamp(1.6rem, 6vw, 2.2rem);
       line-height: 1.2;
     }
 
-    .language {
+    main > h3 {
       margin: 0 0 1.25rem;
+      font-size: 1rem;
+    }
+
+    video {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      margin-bottom: 1.5rem;
+    }
+
+    .language-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+      gap: 1rem;
+    }
+
+    .language {
+      margin: 0;
       padding: 1rem;
       background: #fff;
       border: 1px solid #ddd;
       border-radius: 0.75rem;
     }
 
-    h2 {
+    .language h2 {
       margin: 0 0 0.75rem;
       font-size: 1.25rem;
     }
@@ -46,31 +64,63 @@
       margin-top: 1rem;
     }
 
-    h3 {
+    .direction h3 {
       margin: 0 0 0.35rem;
       font-size: 1rem;
     }
 
     ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
       margin: 0;
-      padding-left: 1.25rem;
+      padding: 0;
+      list-style: none;
     }
 
     li {
-      padding: 0.15rem 0;
+      margin: 0;
     }
 
-    a {
+    a.vocab-link {
       display: inline-block;
-      padding: 0.25rem 0;
-      color: #0645ad;
-      text-underline-offset: 0.15em;
+      padding: 0.5rem 0.75rem;
+      color: #fff;
+      background: #3498db;
+      border-radius: 0.4rem;
+      text-decoration: none;
     }
 
-    a:focus-visible {
+    a.vocab-link:hover {
+      background: #237db5;
+    }
+
+    a.vocab-link:focus-visible {
       outline: 3px solid #1769aa;
       outline-offset: 3px;
-      border-radius: 2px;
+    }
+
+    a.vocab-link.visited {
+      color: #123;
+      background: #2ecc71;
+    }
+
+    .troubleshooting {
+      margin-top: 2rem;
+    }
+
+    .troubleshooting h2 {
+      font-size: 1.25rem;
+    }
+
+    .troubleshooting ul {
+      display: block;
+      padding-left: 1.25rem;
+      list-style: disc;
+    }
+
+    .troubleshooting li {
+      padding: 0.15rem 0;
     }
 
     @media (min-width: 40rem) {
@@ -87,37 +137,51 @@
 
 <body>
   <main>
-    <h1>Language Vocabulary Trainers</h1>
-<p>
-  Web Speech uses voices provided by your browser and operating system. If a
-  language is missing, try adding its speech voice in your system settings,
-  then fully close and reopen your browser.
-</p>
+    <h1>LĪBA VÔYA</h1>
+    <h3>Free Language Trainers</h3>
 
-<ul>
-  <li>
-    <strong>Windows 10/11:</strong> Open Settings → Time &amp; language →
-    Speech → Manage voices → Add voices. If the language isn’t listed, add it
-    first under Time &amp; language → Language &amp; region.
-  </li>
-  <li>
-    <strong>macOS:</strong> Open System Settings → Accessibility →
-    Spoken Content (or Read &amp; Speak) → System voice → Manage Voices, then
-    download a voice for the language.
-  </li>
-  <li>
-    <strong>Linux:</strong> Voice setup depends on your distribution and
-    browser. Check your distribution’s speech or accessibility settings; some
-    setups may require installing a speech dispatcher and a speech synthesizer.
-  </li>
-</ul>
+    <video
+      src="liba_voya_promo_small.mp4"
+      controls
+      playsinline
+      width="150"
+      height="100">
+    </video>
 
-<p>
-  Voice availability varies by browser, operating-system version, and language.
-  A voice installed on your computer may not appear in every browser.
-</p>
+    <div id="languages" class="language-grid"></div>
 
-    <div id="languages"></div>
+    <section class="troubleshooting">
+      <h2>Troubleshooting</h2>
+
+      <p>
+        Web Speech uses voices provided by your browser and operating system. If a
+        language is missing, try adding its speech voice in your system settings,
+        then fully close and reopen your browser.
+      </p>
+
+      <ul>
+        <li>
+          <strong>Windows 10/11:</strong> Open Settings → Time &amp; language →
+          Speech → Manage voices → Add voices. If the language isn’t listed, add it
+          first under Time &amp; language → Language &amp; region.
+        </li>
+        <li>
+          <strong>macOS:</strong> Open System Settings → Accessibility →
+          Spoken Content (or Read &amp; Speak) → System voice → Manage Voices, then
+          download a voice for the language.
+        </li>
+        <li>
+          <strong>Linux:</strong> Voice setup depends on your distribution and
+          browser. Check your distribution’s speech or accessibility settings; some
+          setups may require installing a speech dispatcher and a speech synthesizer.
+        </li>
+      </ul>
+
+      <p>
+        Voice availability varies by browser, operating-system version, and language.
+        A voice installed on your computer may not appear in every browser.
+      </p>
+    </section>
   </main>
 
   <script>
@@ -125,29 +189,61 @@
       {
         name: "English ↔ Finnish",
         directions: [
-          { name: "English → Finnish", prefix: "vocabulary-english-finnish-" },
-          { name: "Finnish → English", prefix: "vocabulary-finnish-english-" }
+          {
+            name: "English → Finnish",
+            code: "en-fi",
+            prefix: "vocabulary-english-finnish-"
+          },
+          {
+            name: "Finnish → English",
+            code: "fi-en",
+            prefix: "vocabulary-finnish-english-"
+          }
         ]
       },
       {
         name: "English ↔ Bulgarian",
         directions: [
-          { name: "English → Bulgarian", prefix: "vocabulary-english-bulgarian-" },
-          { name: "Bulgarian → English", prefix: "vocabulary-bulgarian-english-" }
+          {
+            name: "English → Bulgarian",
+            code: "en-bg",
+            prefix: "vocabulary-english-bulgarian-"
+          },
+          {
+            name: "Bulgarian → English",
+            code: "bg-en",
+            prefix: "vocabulary-bulgarian-english-"
+          }
         ]
       },
       {
         name: "English ↔ Spanish",
         directions: [
-          { name: "English → Spanish", prefix: "vocabulary-english-spanish-" },
-          { name: "Spanish → English", prefix: "vocabulary-spanish-english-" }
+          {
+            name: "English → Spanish",
+            code: "en-es",
+            prefix: "vocabulary-english-spanish-"
+          },
+          {
+            name: "Spanish → English",
+            code: "es-en",
+            prefix: "vocabulary-spanish-english-"
+          }
         ]
       },
       {
         name: "English ↔ Dutch",
         directions: [
-          { name: "English → Dutch", prefix: "vocabulary-english-dutch-" },
-          { name: "Dutch → English", prefix: "vocabulary-dutch-english-" }
+          {
+            name: "English → Dutch",
+            code: "en-nl",
+            prefix: "vocabulary-english-dutch-"
+          },
+          {
+            name: "Dutch → English",
+            code: "nl-en",
+            prefix: "vocabulary-dutch-english-"
+          }
         ]
       }
     ];
@@ -178,7 +274,23 @@
           const link = document.createElement("a");
 
           link.href = `${direction.prefix}${number}.html`;
-          link.textContent = `Vocabulary set ${number}`;
+          link.textContent = `${direction.code}-${number}`;
+          link.className = "vocab-link";
+
+          const visitedKey = `visited:${link.href}`;
+
+          try {
+            if (localStorage.getItem(visitedKey)) {
+              link.classList.add("visited");
+            }
+
+            link.addEventListener("click", () => {
+              localStorage.setItem(visitedKey, "true");
+              link.classList.add("visited");
+            });
+          } catch (error) {
+            // Links still work if browser storage is unavailable.
+          }
 
           item.appendChild(link);
           list.appendChild(item);

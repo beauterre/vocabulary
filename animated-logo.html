@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Talking Icons Logo</title>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f0f0f0;
+        }
+        canvas {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="logoCanvas" width="150" height="100"></canvas>
+
+    <script>
+        const canvas = document.getElementById('logoCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        let frame = 0;
+        let activeSpeaker = 1; 
+        let turnTimer = 0;
+        let currentTurnDuration = 100;
+
+        let p1Smooth = 0;
+        let p2Smooth = 0;
+        const lerpSpeed = 0.03;
+
+        // Blink logic
+        let blinkTimer = 0;
+        let isBlinking = false;
+
+        function drawPerson(x, y, mouthGap, color, mirror, frameOffset, smoothValue) {
+            ctx.save();
+            
+            if (mirror) {
+                ctx.translate(x, 0);
+                ctx.scale(-1, 1);
+                ctx.translate(-x, 0);
+            }
+
+            // --- 1. Body (Square) ---
+            ctx.fillStyle = color;
+            ctx.fillRect(x - 15, y + 10, 30, 30);
+
+            const bobIntensity = 0.3 + (smoothValue * 0.7);
+            let headBob = Math.sin(frameOffset * 0.5) * (3 * bobIntensity);
+            if(mirror) headBob*=0.9;
+            const headY = y + headBob;
+
+
+            // --- 2. Arms ---
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 4;
+            ctx.lineCap = "round";
+            let intensity = 0.1 + (smoothValue * 0.99);
+            if(mirror) intensity*=0.8;
+            
+            let armSwing = Math.sin(frameOffset * 0.8) * (5 * intensity);
+            ctx.beginPath();
+            ctx.moveTo(x - 15, headY -5 + 20);
+            ctx.lineTo(x - 23, headY -5+ 20 + armSwing);
+            ctx.stroke();
+ 
+            armSwing = Math.sin(frameOffset * 0.7) * (6 * intensity);
+            ctx.beginPath();
+            ctx.moveTo(x + 15, headY -5+ 20);
+            ctx.lineTo(x + 23, headY -5+ 20 - armSwing);
+            ctx.stroke();
+
+			// FEET
+			ctx.beginPath();
+            ctx.moveTo(x - 15, 70);
+            ctx.lineTo(x + 15, 70);
+            ctx.stroke();
+
+			// FEET
+            ctx.strokeStyle = "WHITE";
+			ctx.beginPath();
+            ctx.moveTo(x, 65);
+            ctx.lineTo(x, 75);
+            ctx.stroke();
+
+
+            // --- 3. Head (Bobbing + Tilting) ---
+            
+            const tiltIntensity = 0.7 + (smoothValue * 0.9);
+            let tilt = 0.3 - Math.sin(frameOffset * (0.4+0.004*Math.sin(frameOffset/7))) * (0.1 * tiltIntensity);
+            if(mirror)
+                tilt = 0.3 - Math.sin(frameOffset * (0.4+0.003*Math.sin(frameOffset/6))) * (0.1 * tiltIntensity);
+            ctx.save();
+            ctx.translate(x, headY);
+            ctx.rotate(tilt);
+            
+            // Cutout
+            ctx.fillStyle = "white";
+            ctx.beginPath();
+            ctx.arc(0, 0, 20, mouthGap, 2 * Math.PI - mouthGap);
+            ctx.fill();
+
+            // Head (Pac-Man)
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.arc(0, 0, 17, mouthGap, 2 * Math.PI - mouthGap);
+            ctx.lineTo(0, 0);
+            ctx.fill();
+
+            // --- 4. Eye ---
+            // We link the eye's angle to the mouthGap. 
+            // This ensures the eye "stays" on the top part of the head as the mouth opens.
+            const eyeDist = 8; 
+            
+            // Base angle for the eye (roughly top right)
+            // Adding (mouthGap * 0.5) shifts the eye slightly as the mouth opens
+            const eyeAngle = -Math.PI / 3 - (mouthGap * 0.5); 
+            
+            const eyeX = eyeDist * Math.cos(eyeAngle);
+            const eyeY = eyeDist * Math.sin(eyeAngle);
+            
+            const eyeSize = 5;
+            const eyeHeight = isBlinking ? 1 : eyeSize;
+
+            ctx.fillStyle = "white";
+            ctx.beginPath();
+            ctx.ellipse(eyeX, eyeY, eyeSize/2, eyeHeight/2, 0, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.restore();
+            ctx.restore();
+        }
+		let lastName="";
+		let name="";
+		let old_active=-1;
+        function animate() {
+
+            let color1 = '#3498db';
+            let color2 = '#2ecc71';
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            frame += 0.1;
+            turnTimer++;
+			const names = [
+			  "L Ī B A  V Ô Y A",         // THE LOGO
+			  "L Ī B A  V Ô Y A",         // THE LOGO
+			  "L Ī B A  V Ô Y A",         // THE LOGO
+			  "L Ī B A  V Ô Y A",         // THE LOGO
+			  "L Ī B A  V Ô Y A",         // THE LOGO
+			  "L Ī B A  V Ô Y A",         // THE LOGO
+			  "L Ī B A  V Ô Y A",         // THE LOGO
+			  "L Ī B A  V Ô Y A",         // THE LOGO
+			  "Free Speech",       // English
+			  "Vrije Taal",        // Dutch
+			  "Sananvapaus",       // Finnish
+			  "Habla Libre",       // Spanish
+			  "Parole Libre",      // French
+			  "Lingua Libera",     // Italian
+			  "Hitz Askea",        // Basque
+			  "พูดเสรี",              // Thai
+			  "言論自由",           // Japanese
+			  "自由表达",           // Chinese
+			  "Bicara Bebas",      // Malay
+			  "Libera Vox",        // Latin
+			  "Fala Livre",        // Portuguese
+			  "Freies Wort",       // German
+			  "Fria Ord",          // Swedish
+			  "Fritt Språk",       // Norwegian
+			  "Frit Sprog",        // Danish
+			  "Libera Parolo",     // Esperanto
+			  "Ελεύθερος Λόγος",   // Greek
+			  "Свободная Речь",    // Russian
+			  "Вільна Мова",       // Ukrainian
+			  "Wolna Mowa",        // Polish
+			  "Svobodná Řeč",      // Czech
+			  "Slobodan Govor",    // Croatian
+			  "Vabadus sõnale",    // Estonian
+			  "Sloboda prejavu",   // Slovak
+			  "Svoboda govora",    // Slovenian
+			  "Слобода говора",    // Serbian (Cyrillic)
+			  "Свободна реч", 	   // Bulgarian – vrije spraak
+			  "Ազատ խոսք",    	   // Armenian – vrij woord / vrije spraak
+			  "თავისუფალი ხმა",   // Georgian – vrije stem
+			  "آزادیٔ اظہار",       // Urdu
+			  "自由言論",           // Chinese (Traditional)
+			  "Özgür Dil",         // Turkish
+			  "मुक्त वाणी", // Hindi – vrije spraak
+			  "বাকস্বাধীনতা",         // Bengali
+			  "Bebas Bicara", 	   // Indonesian
+			  "آزادی بیان",        // Persian
+			  "ਬੋਲਣ ਦੀ ਆਜ਼ਾਦੀ",      // Punjabi
+			  "Malayang Salita",   // Filipino
+			  "የመናገር ነፃነት",        // Amharic
+			  "حرية التعبير",      // Arabic
+			  "דיבור חופשי",       // Hebrew
+			  "Lugha Huru",        // Swahili
+			  "Vrye Taal",         // Afrikaans
+			  "Saorchaint",        // Irish
+			  "Frjálst Mál",       // Icelandic
+			  "Vorbire Liberă",    // Romanian
+			  "Szabad Beszéd",     // Hungarian
+			  "Llengua Lliure",    // Catalan
+			  "Ngôn Ngữ Tự Do",    // Vietnamese
+			  "자유 발언"           // Korean
+			];
+
+			
+			// Examples
+			if (activeSpeaker !== old_active) {
+				old_active = activeSpeaker;
+
+				const choices = names.filter(n => n !== lastName);
+
+				if (choices.length > 0) {
+					name = choices[Math.floor(Math.random() * choices.length)];
+					lastName = name;
+				}
+			}
+
+
+			if(name == "L Ī B A  V Ô Y A")
+			{
+				color1=getOscillatingColor();
+				color2=getOscillatingColor();
+			}
+
+
+            // Handle Blinking logic
+            blinkTimer++;
+            if (blinkTimer > 150) {
+                isBlinking = true;
+                if (blinkTimer > 160) {
+                    isBlinking = false;
+                    blinkTimer = 0;
+                    blinkTimer = Math.random() * 80; 
+                }
+            }
+
+            if (turnTimer >= currentTurnDuration) {
+                activeSpeaker = activeSpeaker === 1 ? 2 : 1;
+                turnTimer = 0;
+                currentTurnDuration = 60 + Math.random() * 140;
+            }
+			
+            const target1 = (activeSpeaker === 1) ? 1 : 0;
+            const target2 = (activeSpeaker === 2) ? 1 : 0;
+
+            p1Smooth += (target1 - p1Smooth) * lerpSpeed;
+            p2Smooth += (target2 - p2Smooth) * lerpSpeed;
+
+            let talkingGap1 = -0.2 + Math.abs(Math.sin(frame)) * 0.3 + Math.sin(20+frame*0.5) * 0.4;
+			if(talkingGap1<0.2)talkingGap1=0.2;
+            const gap1 = 0.1 + (talkingGap1 - 0.1) * p1Smooth;
+            drawPerson(45, 30, gap1, color1, false, frame, p1Smooth);
+
+            let talkingGap2 = -0.2 + Math.abs(Math.cos(frame)) * 0.3 + Math.sin(20+frame*0.6) * 0.4;
+			if(talkingGap2<0.2)talkingGap2=0.2;
+            const gap2 = 0.1 + (talkingGap2 - 0.1) * p2Smooth;
+            drawPerson(105, 30, gap2, color2, true, frame + Math.PI, p2Smooth);
+
+
+            // Choose color and opacity based on who is speaking
+			// 50/50 mix
+			
+			
+			function getOscillatingColor()
+			{
+				const color1 = [52, 152, 219]; // #3498db
+				const color2 = [46, 204, 113]; // #2ecc71
+
+				let t = (Math.sin(frame*2.3)+1);
+				if(t<0) t=0;
+				if(t>1) t=1;
+
+
+					const r = Math.round(color1[0] + (color2[0] - color1[0]) * t);
+					const g = Math.round(color1[1] + (color2[1] - color1[1]) * t);
+					const b = Math.round(color1[2] + (color2[2] - color1[2]) * t);
+
+				return `rgb(${r}, ${g}, ${b})`;
+
+			}
+			
+			
+			
+			const mixedColor = getOscillatingColor();
+			 // --- Text Logic ---
+            ctx.font = "bold 12.5px Arial";
+            
+			
+			
+			ctx.direction = "ltr";
+			if(name == "L Ī B A  V Ô Y A")
+			{
+					var size=0+0.5*Math.sin(frame);
+					ctx.letterSpacing = size+"px";
+					ctx.textAlign = "center";
+					ctx.fillStyle = mixedColor;
+					ctx.globalAlpha = p1Smooth; // Fade in/out using the filter
+					ctx.fillText(name, canvas.width / 2, 88);
+					ctx.globalAlpha = 1;
+					p1Smooth=1;
+					p2Smooth=1;
+			}else
+			{
+				if (activeSpeaker === 1) {
+					ctx.textAlign = "left";
+					ctx.fillStyle = color1;
+					ctx.globalAlpha = p1Smooth; // Fade in/out using the filter
+					ctx.fillText(name, canvas.width / 2-45, 88);
+				} else {
+					ctx.textAlign = "right";
+					ctx.fillStyle = color2;
+					ctx.globalAlpha = p2Smooth; // Fade in/out using the filter
+					ctx.fillText(name, canvas.width / 2+45, 88);
+				}
+			}
+            ctx.globalAlpha = 1.0; // Reset alpha for the next frame
+
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+    </script>
+</body>
+</html>
