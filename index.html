@@ -1,0 +1,196 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Language Vocabulary Trainers</title>
+
+<style>
+  body {
+    font: 16px system-ui, sans-serif;
+    margin: 0;
+    padding: 15px;
+    background: #eee;
+  }
+
+  .screen {
+    width: min(95vw, 1200px, 160vh);
+    aspect-ratio: 16 / 9;
+    box-sizing: border-box;
+    padding: 20px;
+    margin: auto;
+    background: #888;
+    border-radius: 12px;
+    overflow-y: auto;
+  }
+
+  h1 {
+    margin-top: 0;
+    text-align: center;
+  }
+
+  h2 {
+    margin: 10px 0;
+  }
+
+  .language {
+    background: rgba(255,255,255,0.65);
+    border-radius: 10px;
+    padding: 12px;
+    margin: 10px 0;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 8px 0;
+  }
+
+  a {
+    display: inline-block;
+    text-decoration: none;
+    color: #222;
+    background: #fff;
+    padding: 8px 13px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+  }
+
+  a:hover {
+    background: #333;
+    color: white;
+  }
+
+  .direction {
+    font-size: 0.9rem;
+    font-weight: bold;
+    margin-top: 8px;
+  }
+
+  @media (max-width: 600px) {
+    .screen {
+      width: 100%;
+      aspect-ratio: auto;
+      min-height: 95vh;
+    }
+  }
+</style>
+</head>
+
+<body>
+
+<div class="screen">
+
+<h1>Language Vocabulary Trainers</h1>
+
+<div id="languages"></div>
+
+</div>
+
+<script>
+
+const languages = [
+  {
+    name: "English ↔ Finnish",
+    directions: [
+      {
+        name: "English → Finnish",
+        prefix: "vocabulary-english-finnish-"
+      },
+      {
+        name: "Finnish → English",
+        prefix: "vocabulary-finnish-english-"
+      }
+    ]
+  },
+
+  {
+    name: "English ↔ Bulgarian",
+    directions: [
+      {
+        name: "English → Bulgarian",
+        prefix: "vocabulary-english-bulgarian-"
+      },
+      {
+        name: "Bulgarian → English",
+        prefix: "vocabulary-bulgarian-english-"
+      }
+    ]
+  },
+
+  {
+    name: "English ↔ Spanish",
+    directions: [
+      {
+        name: "English → Spanish",
+        prefix: "vocabulary-english-spanish-"
+      },
+      {
+        name: "Spanish → English",
+        prefix: "vocabulary-spanish-english-"
+      }
+    ]
+  },
+
+  {
+    name: "English ↔ Dutch",
+    directions: [
+      {
+        name: "English → Dutch",
+        prefix: "vocabulary-english-dutch-"
+      },
+      {
+        name: "Dutch → English",
+        prefix: "vocabulary-dutch-english-"
+      }
+    ]
+  }
+];
+
+const container = document.getElementById("languages");
+
+languages.forEach(language => {
+
+  const section = document.createElement("div");
+  section.className = "language";
+
+  const heading = document.createElement("h2");
+  heading.textContent = language.name;
+  section.appendChild(heading);
+
+  language.directions.forEach(direction => {
+
+    const label = document.createElement("div");
+    label.className = "direction";
+    label.textContent = direction.name;
+
+    section.appendChild(label);
+
+    const links = document.createElement("div");
+    links.className = "links";
+
+    for (let i = 1; i <= 10; i++) {
+
+      const number = String(i).padStart(2, "0");
+
+      const link = document.createElement("a");
+      link.href = direction.prefix + number + ".html";
+      link.textContent = number;
+
+      links.appendChild(link);
+    }
+
+    section.appendChild(links);
+
+  });
+
+  container.appendChild(section);
+
+});
+
+</script>
+
+</body>
+</html>
