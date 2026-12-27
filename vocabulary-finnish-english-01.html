@@ -83,25 +83,25 @@ h1 {
 
 <script>
 const groups = {
-  "Greetings": 
-[
 
-  // Greetings
-  ["hei", "hello, hi"],
-  ["terve", "hello, hi"],
-  ["moi", "hi, hello"],
-  ["moikka", "hi, hello"],
-  ["moro", "hi, hello"],
-  ["heippa", "hi, bye"],
-  ["heipä", "hi, hello"],
-  ["päivää", "good day, hello"],
+"Greetings": [
+  ["hei", "hey"],
+  ["terve", "hello"],
+  ["moi", "hi"],
+  ["moikka", "hey there"],
+  ["moro", "howdy"],
+  ["heippa", "see ya"],
+  ["heipä", "hiya"],
+  ["päivää", "good day"],
   ["hyvää huomenta", "good morning"],
-  ["hyvää päivää", "good afternoon, good day"],
+  ["huomenta", "morning"],
+  ["hyvää päivää", "good day"],
   ["hyvää iltaa", "good evening"],
-  ["tervehdys", "greetings"],
-  ["no terve", "well, hello"],
-  ["no moi", "well, hi"]
-  ],
+  ["hyvää iltaa", "evening"],
+  ["tervehdys", "salutations"],
+  ["no terve", "well, look who it is"],
+  ["no moi", "well, hey"]
+],
 
   "saying goodby": 
 [
@@ -738,7 +738,8 @@ function speakPair() {
 
   const [finnish, english] = items[index];
   index = (index + 1) % items.length;
-  current.textContent = `Finnish: ${finnish} — English: ${english}`;
+    current.innerHTML  = `<small>Suomi:</small> ${finnish} <br> <small>Englanti:</small> ${english}`;
+
 
   const rate = Number(document.querySelector("#rate").value);
   const pause = Math.max(0, Number(document.querySelector("#pause").value) || 0);
